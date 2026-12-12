@@ -19,8 +19,8 @@
 6. 根据 LX-LBCE1 实物/尺寸图复核四个端子孔中心、钻孔/铜环尺寸以及 J_LX_OUT 焊线孔适配。
 7. 核算 LX-LBCE1 在 ESP32 与 ML307R 同时工作时的持续/瞬态电流能力，测量 5V/3V3 压降与温升。
 8. 补齐原生 KiCad 原理图，与 PCB 网络表一致后运行 ERC。
-9. 确认 0.40/0.20 mm 小过孔工艺已纳入实际板厂报价与工艺能力；JLCPCB 的两层板能力允许更小过孔，但 0.20 mm 钻孔且过孔直径小于 0.45 mm 可能涉及额外工艺费用。
-10. 所有机械、电气、ERC/DRC 与电源验证完成后，再生成并复核 Gerber/Excellon。
+9. 确认 0.50/0.30 mm 过孔工艺已纳入实际板厂报价与工艺能力；JLCPCB 的两层板能力允许更小过孔，但 0.30 mm 钻孔且过孔直径为 0.50 mm 可能涉及额外工艺费用。
+10. Gerber/Excellon 预览包已由 KiCad 10.0.8 生成并检查；完成机械、电气、ERC/DRC 与电源验证后，如有板图改动，再重新导出并复核正式生产包。
 
 ## 仍禁止投产的原因
 - 源 PCB 的 GND zone 尚未保存填铜多边形。
@@ -28,4 +28,16 @@
 - 没有原生原理图，ERC 未运行。
 - TFT 安装孔、LX-LBCE1 端子孔、按键引脚与模块装配仍需实物核对。
 - 持续/瞬态电流、温升与线路压降尚未验证。
-- 尚无 Gerber/Excellon。
+- Gerber/Excellon 预览包已生成；但机械、电气、ERC 和两项封装库警告未关闭，仍禁止投产。
+
+## 最新导出结果（2026-12-13）
+- KiCad 10.0.8 Gerber/Excellon workflow run #2： https://github.com/fanjiahui76-lang/esp32d/actions/runs/49008342304
+- 预览 artifact： https://github.com/fanjiahui76-lang/esp32d/actions/runs/49008342304/artifacts/16631246120
+- 9 个 Gerber 图层、Gerber Job、PTH/NPTH 钻孔文件、两份钻孔映射、drill report 和 manifest，共 16 个文件。
+- 钻孔统计：113 plated holes，0 NPTH holes。
+- 仅供工程检查，不可视为可投产批准。
+
+## 最新 DRC（Run #94）
+- 0 铜箔几何错误、0 未连接焊盘、0 footprint errors；2 项本地封装库覆盖警告（J3、R_EN1）。
+- 报告：https://github.com/fanjiahui76-lang/esp32d/actions/runs/49008211550
+- 原生 DRC 的非零退出码来自两个 warning-level mismatch；不是铜箔或连通性错误。
