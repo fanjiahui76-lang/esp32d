@@ -3,8 +3,8 @@
     "3dviewports": [],
     "design_settings": {
       "rules": {
-        "min_via_diameter": 0.5,
-        "min_through_hole_diameter": 0.3,
+        "min_via_diameter": 0.4,
+        "min_through_hole_diameter": 0.2,
         "min_via_annular_width": 0.1
       }
     }
