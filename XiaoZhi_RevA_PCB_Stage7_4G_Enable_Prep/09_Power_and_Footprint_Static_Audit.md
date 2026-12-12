@@ -36,6 +36,13 @@ Therefore, the specific 0.163 mm clearance finding at the old X=27.0 mm connecto
 
 The seven TRACK_WIDTH findings in the uploaded report are based on its stated netclass widths (PWR3V3 0.8 mm and default 0.25 mm). The currently fetched `.kicad_pro` contains only the Default netclass (0.25 mm track width, 0.2 mm clearance) and no PWR3V3/PWR5V netclass assignments. Consequently, those width findings need to be checked against the intended electrical design rules and actual load current; they should not be treated as confirmed native KiCad DRC errors merely from this script report.
 
+## PCB-to-netlist reference and pad assignment cross-check
+
+A static comparison was run between the current proposal PCB and `XiaoZhi_RevA5_1_AMP3V3.net`:
+- 74 netlist pad nodes were compared with 74 PCB pads that have assigned nets.
+- After correcting the ML307R carrier reference from `J4G` to `J_4G` in the proposal PCB files, all 74 reference/pin/net assignments match; no unmatched assigned pads remain.
+- The check compares footprint reference, pin number, and net name only. It does not prove that all assigned pads are physically routed or electrically connected; GND pads still depend on the unfilled zone, and several nets/pads remain incomplete in the current routing draft.
+
 ## Still not verified
 
 - KiCad native DRC/ERC; no pass claim is made.
