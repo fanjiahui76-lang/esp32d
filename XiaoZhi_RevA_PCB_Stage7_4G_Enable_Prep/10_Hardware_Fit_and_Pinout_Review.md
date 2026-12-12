@@ -62,16 +62,20 @@ Photo references: `esp32/3604a271bf8189bceaa29d38292e8980.jpg`, `esp32/97ec72021
 - Flagged the INMP441 physical six-terminal orientation for an explicit pad-to-label check.
 - No unverified mechanical holes or electrical remappings were added to the PCB.
 
-## Additional local copper-clearance sweep
+## Latest local copper-clearance sweep
 
-A small coordinate-based sweep was run on the proposal PCB using the project Default netclass clearance of 0.20 mm. It checked same-layer track-to-track spacing and via-to-track spacing only; it did not evaluate footprint pads, zones, keepouts, thermal reliefs, or all KiCad rules.
+A custom coordinate-based sweep was rerun on the latest proposal PCB blob `5dc0c54439017abd126ea090ea62129015938540`. It parsed 220 copper tracks, 17 vias, and 97 pads, checking different-net copper geometry against a 0.20 mm target.
 
-- 217 track segments and 17 vias were parsed.
-- No different-net track-to-track pairs were found below 0.20 mm in the two copper layers.
-- Four distinct via-to-track congestion locations remain with approximately 0.075 mm copper-edge clearance (0.50 mm centerline distance, 0.60 mm via, 0.25 mm track): AMP_LRC via near KEY_VOL_UP; MIC_SD via near MIC_SCK/MIC_WS; MIC_SCK via near MIC_WS; and LCD_CS via near LCD_DC.
-- Compared with the main baseline, the proposal's revised text-button routes remove two more severe old via-to-track overlaps: KEY_TEXT_UP via at (29,3.5) against ML307_TXD, and KEY_TEXT_UP via at (88,39) against KEY_TEXT_DOWN. Those old overlaps are not present in the proposal sweep.
+- Different-net same-layer track-to-track pairs below 0.20 mm: **0**.
+- Different-net via-to-track pairs below 0.20 mm: **0**.
+- Different-net track-to-pad pairs below 0.20 mm: **0**.
+- Different-net via-to-pad pairs below 0.20 mm: **0**.
+- Different-net via-to-via pairs below 0.20 mm: **0**.
+- Static pad connectivity graph: all non-GND nets are each one connected component. GND is intentionally excluded because the B.Cu GND zone remains unfilled.
 
-The 0.075 mm locations remain below the nominal 0.20 mm clearance and must be rerouted before release. This custom sweep is diagnostic only and is not a substitute for KiCad native DRC.
+The revised proposal moves the AMP_LRC transition, reroutes both text-button traces through gaps between ESP32 header pads, increases separation between 4G_EN and ML307_RXD, and improves local MIC/LCD via clearances with 0.40 mm via pads / 0.20 mm drills and 0.15 mm local neckdowns. The 4 tactile switches keep their confirmed functions; pads1/3 carry the signal/GND, while pads2/4 are NC duplicate contacts based on the current switch-contact model.
+
+This scan is a custom coordinate-based diagnostic, not KiCad native DRC. It does not evaluate all KiCad objects, zones, keepouts, thermal reliefs, or board-house manufacturing constraints. Confirm 0.20 mm drilled vias and 0.15 mm traces are supported by the selected PCB manufacturer before fabrication.
 
 ## Release status
 
