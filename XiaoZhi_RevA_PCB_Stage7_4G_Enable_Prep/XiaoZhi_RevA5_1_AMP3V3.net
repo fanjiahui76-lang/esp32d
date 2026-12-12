@@ -57,7 +57,7 @@
       <datasheet />
     </comp>
     <comp ref="J_LX_OUT">
-      <value>LX-LBCE1 5V output (mechanical footprint pending)</value>
+      <value>LX-LBCE1 5V output to main PCB (two-wire)</value>
       <footprint>XiaoZhi:SolderWire_1x02_P2.54_PRELIM</footprint>
       <datasheet />
     </comp>
