@@ -1,0 +1,90 @@
+﻿Reference,Pad,Signal/Function,PCB Net,Physical Side,Notes
+J1,1,3V3,+3V3_DEV,ESP32-S3 J1,
+J1,2,3V3,+3V3_DEV,ESP32-S3 J1,
+J1,3,EN,ESP_EN,ESP32-S3 J1,
+J1,4,GPIO4,MIC_WS,ESP32-S3 J1,
+J1,5,GPIO5,MIC_SCK,ESP32-S3 J1,
+J1,6,GPIO6,MIC_SD,ESP32-S3 J1,
+J1,7,GPIO7,AMP_DIN,ESP32-S3 J1,
+J1,8,GPIO15,AMP_BCLK,ESP32-S3 J1,
+J1,9,GPIO16,AMP_LRC,ESP32-S3 J1,
+J1,10,GPIO17,NC,ESP32-S3 J1,
+J1,11,GPIO18,NC,ESP32-S3 J1,
+J1,12,GPIO8,NC,ESP32-S3 J1,
+J1,13,GPIO3,NC,ESP32-S3 J1,
+J1,14,GPIO46,NC,ESP32-S3 J1,
+J1,15,GPIO9,NC,ESP32-S3 J1,
+J1,16,GPIO10,NC,ESP32-S3 J1,
+J1,17,GPIO11,ML307_RXD,ESP32-S3 J1,
+J1,18,GPIO12,ML307_TXD,ESP32-S3 J1,
+J1,19,GPIO13,KEY_VOL_UP,ESP32-S3 J1,
+J1,20,GPIO14,KEY_VOL_DOWN,ESP32-S3 J1,
+J1,21,5V,+5V_SYS,ESP32-S3 J1,
+J1,22,GND,GND,ESP32-S3 J1,
+J3,1,GND,GND,ESP32-S3 J3,
+J3,2,GPIO43,NC,ESP32-S3 J3,
+J3,3,GPIO44,NC,ESP32-S3 J3,
+J3,4,GPIO1,NC,ESP32-S3 J3,
+J3,5,GPIO2,NC,ESP32-S3 J3,
+J3,6,GPIO42,LCD_BL,ESP32-S3 J3,
+J3,7,GPIO41,LCD_CS,ESP32-S3 J3,
+J3,8,GPIO40,LCD_DC,ESP32-S3 J3,
+J3,9,GPIO39,KEY_TEXT_DOWN,ESP32-S3 J3,
+J3,10,GPIO38,KEY_TEXT_UP,ESP32-S3 J3,
+J3,11,GPIO37,NC,ESP32-S3 J3,
+J3,12,GPIO36,NC,ESP32-S3 J3,
+J3,13,GPIO35,NC,ESP32-S3 J3,
+J3,14,GPIO0,NC,ESP32-S3 J3,
+J3,15,GPIO45,LCD_RST,ESP32-S3 J3,
+J3,16,GPIO48,NC,ESP32-S3 J3,
+J3,17,GPIO47,LCD_MOSI,ESP32-S3 J3,
+J3,18,GPIO21,LCD_SCLK,ESP32-S3 J3,
+J3,19,GPIO20,NC,ESP32-S3 J3,
+J3,20,GPIO19,NC,ESP32-S3 J3,
+J3,21,GND,GND,ESP32-S3 J3,
+J3,22,GND,GND,ESP32-S3 J3,
+J_LCD,1,BL,LCD_BL,GMT020-02-8P,SPI TFT; not OLED
+J_LCD,2,CS,LCD_CS,GMT020-02-8P,SPI TFT; not OLED
+J_LCD,3,DC,LCD_DC,GMT020-02-8P,SPI TFT; not OLED
+J_LCD,4,RST,LCD_RST,GMT020-02-8P,SPI TFT; not OLED
+J_LCD,5,SDA/MOSI,LCD_MOSI,GMT020-02-8P,SPI TFT; not OLED
+J_LCD,6,SCL/SCLK,LCD_SCLK,GMT020-02-8P,SPI TFT; not OLED
+J_LCD,7,VCC,+3V3_DEV,GMT020-02-8P,SPI TFT; not OLED
+J_LCD,8,GND,GND,GMT020-02-8P,SPI TFT; not OLED
+J_MIC,1,VDD,+3V3_DEV,INMP441,2x3; 8.00mm row spacing; 2.54mm pitch within each row
+J_MIC,2,GND,GND,INMP441,2x3; 8.00mm row spacing; 2.54mm pitch within each row
+J_MIC,3,SD,MIC_SD,INMP441,2x3; 8.00mm row spacing; 2.54mm pitch within each row
+J_MIC,4,SCK,MIC_SCK,INMP441,2x3; 8.00mm row spacing; 2.54mm pitch within each row
+J_MIC,5,WS,MIC_WS,INMP441,2x3; 8.00mm row spacing; 2.54mm pitch within each row
+J_MIC,6,L/R,GND,INMP441,2x3; 8.00mm row spacing; 2.54mm pitch within each row
+J_AMP,1,VIN,+3V3_DEV,MAX98357A,Rev A.5.1: VIN and SD tied to ESP32 3V3 rail per user-supplied wiring guide
+J_AMP,2,GND,GND,MAX98357A,Common ground
+J_AMP,3,SD,+3V3_DEV,MAX98357A,Rev A.5.1: VIN and SD tied to ESP32 3V3 rail per user-supplied wiring guide
+J_AMP,4,GAIN,GND,MAX98357A,Rev A.5.1: GAIN tied to GND per user-supplied wiring guide
+J_AMP,5,DIN,AMP_DIN,MAX98357A,Audio data/clock signal; GPIO mapping unchanged
+J_AMP,6,BCLK,AMP_BCLK,MAX98357A,Audio data/clock signal; GPIO mapping unchanged
+J_AMP,7,LRC,AMP_LRC,MAX98357A,Audio data/clock signal; GPIO mapping unchanged
+J_4G,1,BAT,NC,ML307R carrier 2x6,Not used when carrier +5V input selected
+J_4G,2,EN,4G_EN,ML307R carrier 2x6,Enable input; polarity/threshold must be checked against this carrier
+J_4G,3,RXD,ML307_RXD,ML307R carrier 2x6,ESP32 GPIO11 TX -> carrier RXD; seller states 3.3V TTL
+J_4G,4,TXD,ML307_TXD,ML307R carrier 2x6,Carrier TXD -> ESP32 GPIO12 RX; seller states 3.3V TTL
+J_4G,5,GND,GND,ML307R carrier 2x6,Left rail GND
+J_4G,6,+5V,+5V_SYS,ML307R carrier 2x6,"Carrier +5V input; seller states 5-12V, recommended 5V"
+J_4G,7,BOOT,NC,ML307R carrier 2x6,Not used
+J_4G,8,NET,NC,ML307R carrier 2x6,Not used
+J_4G,9,USB_DN,NC,ML307R carrier 2x6,Not used
+J_4G,10,USB_DP,NC,ML307R carrier 2x6,Not used
+J_4G,11,GND,GND,ML307R carrier 2x6,Right rail GND
+J_4G,12,+5V,+5V_SYS,ML307R carrier 2x6,Right rail +5V input
+SW1,"1,2",TEXT_UP,KEY_TEXT_UP,tact switch,Button shorts signal to GND
+SW1,"3,4",GND,GND,tact switch,Two common contacts on opposite switch side
+SW2,"1,2",TEXT_DOWN,KEY_TEXT_DOWN,tact switch,Button shorts signal to GND
+SW2,"3,4",GND,GND,tact switch,Two common contacts on opposite switch side
+SW3,"1,2",VOL_UP,KEY_VOL_UP,tact switch,Button shorts signal to GND
+SW3,"3,4",GND,GND,tact switch,Two common contacts on opposite switch side
+SW4,"1,2",VOL_DOWN,KEY_VOL_DOWN,tact switch,Button shorts signal to GND
+SW4,"3,4",GND,GND,tact switch,Two common contacts on opposite switch side
+J_LX_OUT,1,LX 5V output,+5V_SYS,LX-LBCE1,Virtual electrical source node; physical pad XY and footprint not yet frozen
+J_LX_OUT,2,LX GND output,GND,LX-LBCE1,Virtual electrical source node; physical pad XY and footprint not yet frozen
+R_EN1,1,10k pull-up input,+3V3_DEV,0603 resistor,ML307R active-high EN bias
+R_EN1,2,10k pull-up output,4G_EN,0603 resistor,Connects to J_4G pad2 EN

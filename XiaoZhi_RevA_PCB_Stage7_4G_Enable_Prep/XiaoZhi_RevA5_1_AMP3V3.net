@@ -1,0 +1,192 @@
+<?xml version='1.0' encoding='utf-8'?>
+<export version="E">
+  <design>
+    <source>XiaoZhi_RevA_Stage3_ElectricalFreeze</source>
+    <date>2026-12-12</date>
+    <tool>RevA5.1 amended KiCad XML netlist; validate/import in KiCad before production</tool>
+  </design>
+  <components>
+    <comp ref="J1">
+      <value>ESP32-S3 DevKit J1</value>
+      <footprint>XiaoZhi:Header_1x22_P2.54_Horizontal</footprint>
+      <datasheet />
+    </comp>
+    <comp ref="J3">
+      <value>ESP32-S3 DevKit J3</value>
+      <footprint>XiaoZhi:Header_1x22_P2.54_Horizontal</footprint>
+      <datasheet />
+    </comp>
+    <comp ref="J_LCD">
+      <value>GMT020-02-8P SPI TFT</value>
+      <footprint>XiaoZhi:Header_1x8_P2.54_Horizontal</footprint>
+      <datasheet />
+    </comp>
+    <comp ref="J_MIC">
+      <value>INMP441 microphone module</value>
+      <footprint>XiaoZhi:Header_2x3_P2.54_RowMajor</footprint>
+      <datasheet />
+    </comp>
+    <comp ref="J_AMP">
+      <value>MAX98357A amplifier module</value>
+      <footprint>XiaoZhi:Header_1x7_P2.54_Horizontal</footprint>
+      <datasheet />
+    </comp>
+    <comp ref="J_4G">
+      <value>ML307R carrier board 2x6</value>
+      <footprint>XiaoZhi:ML307R_Carrier_2x6_P2.54_RowPitch21.5</footprint>
+      <datasheet />
+    </comp>
+    <comp ref="SW1">
+      <value>TEXT_UP</value>
+      <footprint>XiaoZhi:Tactile_4Pin_6x5_PROVISIONAL</footprint>
+      <datasheet />
+    </comp>
+    <comp ref="SW2">
+      <value>TEXT_DOWN</value>
+      <footprint>XiaoZhi:Tactile_4Pin_6x5_PROVISIONAL</footprint>
+      <datasheet />
+    </comp>
+    <comp ref="SW3">
+      <value>VOL_UP</value>
+      <footprint>XiaoZhi:Tactile_4Pin_6x5_PROVISIONAL</footprint>
+      <datasheet />
+    </comp>
+    <comp ref="SW4">
+      <value>VOL_DOWN</value>
+      <footprint>XiaoZhi:Tactile_4Pin_6x5_PROVISIONAL</footprint>
+      <datasheet />
+    </comp>
+    <comp ref="J_LX_OUT">
+      <value>LX-LBCE1 5V output (mechanical footprint pending)</value>
+      <footprint />
+      <datasheet />
+    </comp>
+    <comp ref="R_EN1">
+      <value>10k 0603 EN pull-up</value>
+      <footprint>XiaoZhi:R_0603_1608Metric_Pullup</footprint>
+      <datasheet />
+    </comp>
+  </components>
+  <nets>
+    <net code="1" name="GND">
+      <node ref="J_AMP" pin="4" />
+      <node ref="J1" pin="22" />
+      <node ref="J3" pin="1" />
+      <node ref="J3" pin="21" />
+      <node ref="J3" pin="22" />
+      <node ref="J_LCD" pin="8" />
+      <node ref="J_MIC" pin="2" />
+      <node ref="J_MIC" pin="6" />
+      <node ref="J_AMP" pin="2" />
+      <node ref="J_4G" pin="5" />
+      <node ref="J_4G" pin="11" />
+      <node ref="SW1" pin="3" />
+      <node ref="SW1" pin="4" />
+      <node ref="SW2" pin="3" />
+      <node ref="SW2" pin="4" />
+      <node ref="SW3" pin="3" />
+      <node ref="SW3" pin="4" />
+      <node ref="SW4" pin="3" />
+      <node ref="SW4" pin="4" />
+      <node ref="J_LX_OUT" pin="2" />
+    </net>
+    <net code="2" name="+3V3_DEV">
+      <node ref="J_AMP" pin="1" />
+      <node ref="J_AMP" pin="3" />
+      <node ref="J1" pin="1" />
+      <node ref="J1" pin="2" />
+      <node ref="J_LCD" pin="7" />
+      <node ref="J_MIC" pin="1" />
+      <node ref="R_EN1" pin="1" />
+    </net>
+    <net code="3" name="+5V_SYS">
+      <node ref="J1" pin="21" />
+      <node ref="J_4G" pin="6" />
+      <node ref="J_4G" pin="12" />
+      <node ref="J_LX_OUT" pin="1" />
+    </net>
+    <net code="4" name="ESP_EN">
+      <node ref="J1" pin="3" />
+    </net>
+    <net code="5" name="MIC_WS">
+      <node ref="J1" pin="4" />
+      <node ref="J_MIC" pin="5" />
+    </net>
+    <net code="6" name="MIC_SCK">
+      <node ref="J1" pin="5" />
+      <node ref="J_MIC" pin="4" />
+    </net>
+    <net code="7" name="MIC_SD">
+      <node ref="J1" pin="6" />
+      <node ref="J_MIC" pin="3" />
+    </net>
+    <net code="8" name="AMP_DIN">
+      <node ref="J1" pin="7" />
+      <node ref="J_AMP" pin="5" />
+    </net>
+    <net code="9" name="AMP_BCLK">
+      <node ref="J1" pin="8" />
+      <node ref="J_AMP" pin="6" />
+    </net>
+    <net code="10" name="AMP_LRC">
+      <node ref="J1" pin="9" />
+      <node ref="J_AMP" pin="7" />
+    </net>
+    <net code="11" name="LCD_BL">
+      <node ref="J3" pin="6" />
+      <node ref="J_LCD" pin="1" />
+    </net>
+    <net code="12" name="LCD_CS">
+      <node ref="J3" pin="7" />
+      <node ref="J_LCD" pin="2" />
+    </net>
+    <net code="13" name="LCD_DC">
+      <node ref="J3" pin="8" />
+      <node ref="J_LCD" pin="3" />
+    </net>
+    <net code="14" name="LCD_RST">
+      <node ref="J3" pin="15" />
+      <node ref="J_LCD" pin="4" />
+    </net>
+    <net code="15" name="LCD_MOSI">
+      <node ref="J3" pin="17" />
+      <node ref="J_LCD" pin="5" />
+    </net>
+    <net code="16" name="LCD_SCLK">
+      <node ref="J3" pin="18" />
+      <node ref="J_LCD" pin="6" />
+    </net>
+    <net code="17" name="ML307_RXD">
+      <node ref="J1" pin="17" />
+      <node ref="J_4G" pin="3" />
+    </net>
+    <net code="18" name="ML307_TXD">
+      <node ref="J1" pin="18" />
+      <node ref="J_4G" pin="4" />
+    </net>
+    <net code="19" name="4G_EN">
+      <node ref="J_4G" pin="2" />
+      <node ref="R_EN1" pin="2" />
+    </net>
+    <net code="20" name="KEY_TEXT_UP">
+      <node ref="J3" pin="10" />
+      <node ref="SW1" pin="1" />
+      <node ref="SW1" pin="2" />
+    </net>
+    <net code="21" name="KEY_TEXT_DOWN">
+      <node ref="J3" pin="9" />
+      <node ref="SW2" pin="1" />
+      <node ref="SW2" pin="2" />
+    </net>
+    <net code="22" name="KEY_VOL_UP">
+      <node ref="J1" pin="19" />
+      <node ref="SW3" pin="1" />
+      <node ref="SW3" pin="2" />
+    </net>
+    <net code="23" name="KEY_VOL_DOWN">
+      <node ref="J1" pin="20" />
+      <node ref="SW4" pin="1" />
+      <node ref="SW4" pin="2" />
+    </net>
+  </nets>
+</export>

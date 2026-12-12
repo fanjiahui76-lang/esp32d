@@ -1,0 +1,12 @@
+Rev A.6 programmatic structural checks
+
+PASS: ML307R footprint retained as 2x6, 2.54mm pitch, 21.5mm row pitch.
+PASS: J_4G pad 6 and pad 12 are +5V_SYS; pad 1 BAT is NC.
+PASS: J_4G pad 2 EN remains on 4G_EN and is now biased via R_EN1 10k to +3V3_DEV.
+PASS: MAX98357A VIN/SD are +3V3_DEV; GAIN/GND pins are GND.
+PASS: INMP441 footprint row spacing 8.00mm and within-row pitch 2.54mm.
+PASS: board outline remains 90x60mm.
+
+NOT RUN: KiCad ERC / DRC (kicad-cli not installed in this environment).
+NOT PRESENT: copper tracks, filled zones, native .kicad_sch, Gerber, Excellon.
+NOT FROZEN: LX-LBCE1 pad XY and TFT connector-to-screen-edge/hole offsets.
