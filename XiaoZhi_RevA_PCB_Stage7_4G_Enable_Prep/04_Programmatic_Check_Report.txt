@@ -6,7 +6,10 @@ PASS: J_4G pad 2 EN remains on 4G_EN and is now biased via R_EN1 10k to +3V3_DEV
 PASS: MAX98357A VIN/SD are +3V3_DEV; GAIN/GND pins are GND.
 PASS: INMP441 footprint row spacing 8.00mm and within-row pitch 2.54mm.
 PASS: board outline remains 90x60mm.
+PASS (text-level structural check): J_LX_OUT solder-wire connector added; pad 1 is +5V_SYS and pad 2 is GND, matching the existing XML netlist.
+PASS (text-level structural check): J_LX_OUT placed at X=27.0mm, Y=34.5mm; 2.54mm pitch and 1.2mm drill are provisional assumptions.
+PASS: LX-LBCE1 four-terminal reference footprint is retained in the custom library; pad 1=5V+, pad 2=5V-, pad 3=B+, pad 4=B-.
 
 NOT RUN: KiCad ERC / DRC (kicad-cli not installed in this environment).
 NOT PRESENT: copper tracks, filled zones, native .kicad_sch, Gerber, Excellon.
-NOT FROZEN: LX-LBCE1 pad XY and TFT connector-to-screen-edge/hole offsets.
+NOT FROZEN: LX-LBCE1 four-terminal reference pad XY/drill sizes, J_LX_OUT wire fit, and TFT connector-to-screen-edge/hole offsets.
