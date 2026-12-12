@@ -1,14 +1,19 @@
-# XiaoZhi Rev A.6 — ML307R EN使能上拉准备版
+# XiaoZhi Rev A.6 — 部分布线工程稿
 
-本轮基于Rev A.5.1更新：新增R_EN1=10k 0603上拉，将ML307R载板EN引脚从悬空改为+3V3_DEV上拉；4G载板仍使用商品详情确认的两个+5V输入脚，BAT不接。ML307R模块封装整体下移1mm增加板边余量。
+本轮基于Rev A.5.1更新：新增R_EN1=10k 0603上拉，将ML307R载板EN引脚从悬空改为+3V3_DEV上拉；4G载板两个+5V输入脚接+5V_SYS，BAT不接。ML307R模块封装整体下移1mm增加板边余量。
 
-文件包含：
-- `XiaoZhi_RevA5_1_AMP3V3.kicad_pcb`：已加入R_EN1和新的4G位置的KiCad PCB草案（仍未布线）
-- `XiaoZhi_RevA5_1_AMP3V3.kicad_pro`：KiCad项目配置
-- `XiaoZhi_RevA5_1_AMP3V3.net`：已加入R_EN1节点的XML网表草案
-- `XiaoZhi.pretty/`：自定义封装库，含0603电阻、`LX-LBCE1_26x19_PRELIM.kicad_mod`模块参考封装，以及`SolderWire_1x02_P2.54_PRELIM.kicad_mod`主板两线输出接口
-- `07_LX-LBCE1_Preliminary_Footprint_Notes.md`：LX-LBCE1封装坐标来源、估算项与未冻结说明
-- CSV/MD：逐针网表、电源树、设计状态及未决项
-- 预览图：Rev A.6布局示意
+本轮部分布线：+5V_SYS、+3V3_DEV、ML307R UART RX/TX、4G_EN，以及MAX98357A的AMP_DIN/AMP_BCLK/AMP_LRC。当前PCB有12个footprint、58段铜箔线、6个过孔；B.Cu GND zone已定义但未在KiCad中填充。
 
-重要：此版没有原生`.kicad_sch`，没有铜箔走线/铺铜，也没有运行KiCad ERC/DRC。主板已放置J_LX_OUT两线接口（pin1=+5V_SYS、pin2=GND），LX-LBCE1模块本体仍作为独立子模块连接；四端子模块参考封装尚未冻结，接口孔径/间距也属暂定；不能用于PCB厂家投产。
+## 文件包含
+- `XiaoZhi_RevA5_1_AMP3V3.kicad_pcb`：主板KiCad PCB草案，部分布线。
+- `XiaoZhi_RevA5_1_AMP3V3.kicad_pro`：KiCad项目配置。
+- `XiaoZhi_RevA5_1_AMP3V3.net`：网络表草案。
+- `XiaoZhi.pretty/`：自定义封装库，包含0603电阻、LX-LBCE1模块参考封装和J_LX_OUT两线接口封装。
+- `07_LX-LBCE1_Preliminary_Footprint_Notes.md`：LX-LBCE1尺寸来源、估算项和未冻结说明。
+- `04_Programmatic_Check_Report.txt`：当前结构与布线快照。
+- CSV/MD：BOM、设计状态与下一阶段任务。
+
+## 尚未完成
+MIC_SD/MIC_SCK/MIC_WS，TFT六条SPI控制/数据线，四个按键网络仍未布线；TFT机械定位未冻结；LX-LBCE1四端子参考孔位和孔径仍为估算；没有原生KiCad原理图；KiCad ERC/DRC未运行；GND zone未填充；Gerber/Excellon未生成。
+
+**重要：本工程不是生产发布版，禁止直接投板。** 文本级结构检查不等于KiCad DRC通过；实际填铜、净空、电气规则及机械装配仍需在KiCad中核验。
