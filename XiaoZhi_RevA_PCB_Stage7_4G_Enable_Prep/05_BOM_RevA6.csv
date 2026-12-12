@@ -5,4 +5,5 @@ ML307R carrier,1,Existing carrier board,"2×6, 2.54mm, 21.5mm row pitch",4G comm
 GMT020-02-8P,1,Existing TFT module,"1×8, 2.54mm",Display,User-owned; header-to-screen hole offset still open
 INMP441,1,Existing microphone module,"2×3, 2.54mm within-row; 8mm row pitch",I2S microphone,User-owned; drill size provisional
 MAX98357A,1,Existing amplifier module,"1×7, 2.54mm",I2S amplifier,"User-owned; VIN/SD=3V3, GAIN=GND"
-LX-LBCE1,1,Existing charger/boost module,26×19mm; terminal XY still open,Battery charge and 5V source,User-owned; not yet placed on PCB
+LX-LBCE1,1,Existing charger/boost module,26×19mm; preliminary reference footprint in XiaoZhi.pretty,Battery charge and 5V source,User-owned; module remains a separate submodule; full 4-pad XY/drill geometry is estimated and not frozen
+J_LX_OUT,1,Two solder-wire pads,2× through-hole pads; 2.54mm pitch; 2.0mm copper / 1.2mm drill (provisional),Bring LX-LBCE1 +5V output and GND onto main PCB,Added to PCB at (27.0, 34.5); pin 1=+5V_SYS and pin 2=GND; verify wire fit before fabrication
