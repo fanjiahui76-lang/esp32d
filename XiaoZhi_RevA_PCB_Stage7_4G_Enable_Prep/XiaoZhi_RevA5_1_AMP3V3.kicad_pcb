@@ -531,5 +531,8 @@
   (segment (start 77.5 15.5) (end 78 16) (width 0.250) (layer "F.Cu") (net 26) (uuid "bb80000a-3d00-4f00-9000-000000000021"))
   (segment (start 78 16) (end 78 17) (width 0.250) (layer "F.Cu") (net 26) (uuid "bb80000a-3d00-4f00-9000-000000000022"))
   (segment (start 78 17) (end 78.26 17.3) (width 0.250) (layer "F.Cu") (net 26) (uuid "bb80000a-3d00-4f00-9000-000000000023"))
+  (segment (start 10.38 29) (end 10.38 32) (width 0.800) (layer "B.Cu") (net 2) (uuid "cc90000b-3d00-4f00-9000-000000000001"))
+  (segment (start 10.38 32) (end 15.46 32) (width 0.800) (layer "B.Cu") (net 2) (uuid "cc90000b-3d00-4f00-9000-000000000002"))
+  (segment (start 15.46 32) (end 15.46 29) (width 0.800) (layer "B.Cu") (net 2) (uuid "cc90000b-3d00-4f00-9000-000000000003"))
   (embedded_fonts no)
 )
