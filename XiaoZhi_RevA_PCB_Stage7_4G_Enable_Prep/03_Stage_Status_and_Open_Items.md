@@ -1,33 +1,26 @@
 # Rev A.6 整板阶段状态
 
 ## 本轮已完成
-- 保留Rev A.5.1 MAX98357A配置：VIN/SD接+3V3_DEV，GAIN接GND。
-- 修正ML307R载板EN：按商品引脚图“高电平使能”，新增R_EN1=10k上拉至+3V3_DEV。
-- 4G载板按2×6、2.54mm、排距21.5mm；左排BAT/EN/RXD/TXD/GND/+5V；右排BOOT/NET/USB_DN/USB_DP/GND/+5V。
-- BAT不接，两个+5V输入脚同接+5V_SYS。
-- ML307R封装整体下移1mm，模块实体外形到板顶边预留约1.5mm。
-- 新增LX-LBCE1_26x19_PRELIM初版四端子参考封装，尺寸依据和估算坐标记录在07文件；模块本体暂作为独立子模块。
-- 主板新增J_LX_OUT两线接口，pin1=+5V_SYS、pin2=GND。
-- 已完成+5V_SYS、+3V3_DEV部分分配，ML307R UART RX/TX、4G_EN及MAX98357A三根I2S信号的部分布线。
+- ML307R载板按2×6、2.54mm间距、21.5mm排距布置；BAT不接，两个+5V输入脚接+5V_SYS。
+- ML307R EN按高电平使能处理，增加R_EN1=10k上拉至+3V3_DEV。
+- 保留MAX98357A：VIN/SD接+3V3_DEV，GAIN接GND。
+- 新增LX-LBCE1_26x19_PRELIM四端子参考封装，尺寸来源与估算项记录于07文件。
+- 主板新增J_LX_OUT两线接口：pin1=+5V_SYS，pin2=GND；LX-LBCE1模块本体作为独立子模块。
+- 已加入+5V_SYS和+3V3_DEV电源分配铜箔。
+- 已布ML307R UART RX/TX、4G_EN、MAX98357A三条I2S、INMP441三条I2S、TFT六条SPI，以及四个按键网络。
+- 补齐MAX98357A两个+3V3供电脚之间的底层连接。
+- 导航按键走线已改至B.Cu周边通道，避开TFT 3.3V供电主干及先前F.Cu交叉候选。
 
-## 当前布线快照
-- 板框：90×60mm。
-- 元件：12个 footprint。
-- 铜箔走线：58段。
-- 过孔：6个。
-- B.Cu：已定义GND zone（边缘内缩0.5mm），但尚未在KiCad中填充。
-- 已布网络：+5V_SYS、+3V3_DEV、ML307_RXD、ML307_TXD、4G_EN、AMP_DIN、AMP_BCLK、AMP_LRC。
-
-## 仍未完成
-- MIC_SD、MIC_SCK、MIC_WS仍未布线。
-- LCD_BL、LCD_CS、LCD_DC、LCD_RST、LCD_MOSI、LCD_SCLK仍未布线。
-- KEY_TEXT_UP、KEY_TEXT_DOWN、KEY_VOL_UP、KEY_VOL_DOWN仍未布线。
-- ESP_EN目前仅接到ESP32引脚，在当前网表中没有外部连接。
-- TFT排针相对屏幕四角孔/边缘的位置仍未完成1:1核对。
-- INMP441和按键焊孔直径仍属暂定值；开关内部两组脚的导通方向仍需确认。
-- ESP32 3V3稳压器负载余量、电流与温升未验证。
-- LX-LBCE1 5V输出在ESP32、4G同时工作时的持续和瞬态能力未验证。
-- 无原生KiCad原理图；KiCad原生ERC/DRC尚未运行；GND zone未填充；Gerber/Excellon未生成。
+## 当前未完成
+- B.Cu GND zone已定义但尚未在KiCad中填充；地回流路径和热焊盘未验证。
+- KiCad原生ERC/DRC尚未运行；当前的文本和几何检查不能代替原生DRC。
+- 当前工程没有原生KiCad .kicad_sch。
+- LX-LBCE1四端子参考封装仍为PRELIM，端子XY及钻孔/铜环尺寸含图像估算；模块本体作为独立子模块连接。
+- J_LX_OUT焊线孔径/间距仍为暂定。
+- TFT排针与屏幕安装孔/边缘的相对位置仍未冻结。
+- INMP441、按键焊孔直径仍为暂定；按键内部导通关系仍需以实物确认。
+- +5V持续/瞬态能力、3.3V稳压器负载与温升、走线载流能力均未验证。
+- Gerber/Excellon尚未生成。
 
 ## 生产状态
-此版是部分布线工程稿，明确禁止投产。不能将文本级结构检查当成KiCad DRC通过，也不能将未填充的GND zone当成已完成铺铜。
+NOT FOR FABRICATION。当前为已布主要电源和信号网络的工程草案，仍需GND填充、KiCad ERC/DRC、机械检查及电源/温升验证。
