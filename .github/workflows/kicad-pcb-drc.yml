@@ -41,6 +41,7 @@ jobs:
           cp "$PROJECT_DIR/XiaoZhi_RevA5_1_AMP3V3.kicad_pro" "$WORK_DIR/review.kicad_pro"
           cp "$PROJECT_DIR/fp-lib-table" "$WORK_DIR/fp-lib-table"
           cp -R "$PROJECT_DIR/XiaoZhi.pretty" "$WORK_DIR/XiaoZhi.pretty"
+          chmod -R a+rwX "$WORK_DIR"
 
           docker pull "$IMAGE"
           set +e
