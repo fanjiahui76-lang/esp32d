@@ -335,7 +335,7 @@
   (segment (start 20.54 29) (end 20.54 49.5) (width 0.250) (layer "B.Cu") (net 11) (uuid "c5400004-3d00-4f00-9000-000000000001"))
   (segment (start 20.54 49.5) (end 87 49.5) (width 0.250) (layer "B.Cu") (net 11) (uuid "c5400004-3d00-4f00-9000-000000000002"))
   (segment (start 87 49.5) (end 87 8) (width 0.250) (layer "B.Cu") (net 11) (uuid "c5400004-3d00-4f00-9000-000000000003"))
-  (segment (start 87 8) (end 45.24 8) (width 0.250) (layer "B.Cu") (net 11) (uuid "c5400004-3d00-4f00-9000-000000000004"))
+  (segment (start 87 8) (end 45.5 8) (width 0.250) (layer "B.Cu") (net 11) (uuid "c5400004-3d00-4f00-9000-000000000004"))
   (segment (start 45.5 8) (end 45.5 12.5) (width 0.250) (layer "F.Cu") (net 11) (uuid "c5400004-3d00-4f00-9000-000000000005"))
   (segment (start 45.5 12.5) (end 45.24 15.8) (width 0.250) (layer "F.Cu") (net 11) (uuid "c5400004-3d00-4f00-9000-000000000006"))
   (segment (start 45.24 15.8) (end 45.24 17.3) (width 0.250) (layer "F.Cu") (net 11) (uuid "c5400004-3d00-4f00-9000-000000000007"))
