@@ -13,6 +13,7 @@
 
 ## 当前未完成
 - B.Cu GND zone已定义但尚未在KiCad中填充；地回流路径和热焊盘未验证。
+- 坐标静态扫描发现4处过孔到异网走线铜边距约0.075mm，低于默认0.20mm：AMP_LRC/KEY_VOL_UP、MIC_SD/MIC_SCK与MIC_WS、MIC_SCK/MIC_WS、LCD_CS/LCD_DC；仍需局部改线。
 - KiCad原生ERC/DRC尚未运行；当前的文本和几何检查不能代替原生DRC。
 - 当前工程没有原生KiCad .kicad_sch。
 - LX-LBCE1四端子参考封装仍为PRELIM；极性编号已按商家标注图记录，但端子XY及钻孔/铜环尺寸含图像估算。
