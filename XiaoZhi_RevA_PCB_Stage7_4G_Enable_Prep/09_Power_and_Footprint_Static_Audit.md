@@ -66,3 +66,18 @@ A static comparison was run between the current proposal PCB and `XiaoZhi_RevA5_
 ## Decision
 
 Keep the J_LX_OUT +5 mm placement as a proposal only. The LX-LBCE1 pad numbering/polarity has been corrected in the documentation, but its mechanical footprint remains PRELIM. Refill zones in KiCad and run native DRC/ERC in a real KiCad environment before merging or fabrication.
+
+
+## Latest proposal-branch static verification (2026-12-12)
+
+After the latest proposal routing and tactile-switch pad updates, a fresh coordinate-based scan of blob `5dc0c54439017abd126ea090ea62129015938540` checked 220 track segments, 17 vias, and 97 footprint pads:
+- different-net same-layer track-to-track: 0 findings below 0.20 mm;
+- different-net via-to-track: 0 findings below 0.20 mm;
+- different-net track-to-pad: 0 findings below 0.20 mm;
+- different-net via-to-pad: 0 findings below 0.20 mm;
+- different-net via-to-via: 0 findings below 0.20 mm;
+- static graph: every non-GND net joins its assigned pads as one connected component.
+
+Routing changes included moving the AMP_LRC transition away from KEY_VOL_UP, rerouting text-button traces through gaps in the ESP32 header row, improving the 4G_EN/ML307_RXD route separation, and local neckdowns/smaller vias around the MIC and LCD transition bottlenecks. The four tactile-switch footprints are modeled with pad 1 = signal, pad 3 = GND, pads 2/4 = NC internal duplicate contacts; check the actual switch common-contact pairs before assembly.
+
+This is still a custom coordinate calculation, not KiCad native DRC. The GND zone is still unfilled and excluded from the connected-component pass. The small 0.20 mm drills and 0.15 mm local signal tracks must be checked against the intended board-house process. The board remains NOT FOR FAB until KiCad native DRC, filled-zone review, mechanical validation, power/thermal tests, and manufacturing output review are complete.
