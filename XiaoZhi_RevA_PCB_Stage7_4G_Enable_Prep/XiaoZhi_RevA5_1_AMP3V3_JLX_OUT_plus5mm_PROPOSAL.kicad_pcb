@@ -161,7 +161,7 @@
     (pad "8" thru_hole circle (at 8.8900 0.0000) (size 1.800 1.800) (drill 1.000) (layers "*.Cu" "*.Mask") (net 1 "GND"))
   )
   (footprint "XiaoZhi:Header_2x3_P2.54_RowMajor" (layer "F.Cu") (uuid "a3b1a670-e8c1-4619-81b4-310c409985ca") (at 13.0000 42.0000 0)
-    (descr "INMP441: rotate 90deg clockwise from labelled-side photo; pad1=GND(L/R),2=VDD,3=SD,4=GND,5=WS,6=SCK")
+    (descr "INMP441: rotate 90deg counterclockwise from labelled-side photo; pad1=GND,2=VDD,3=SD,4=L/R tied GND,5=WS,6=SCK")
     (attr through_hole)
     (property "Reference" "J_MIC" (at 0.000 -6.500 0) (layer "F.SilkS") (effects (font (size 1.0 1.0) (thickness 0.15))))
     (property "Value" "INMP441_2x3" (at 0.000 6.500 0) (layer "F.Fab") (effects (font (size 1.0 1.0) (thickness 0.15))))
