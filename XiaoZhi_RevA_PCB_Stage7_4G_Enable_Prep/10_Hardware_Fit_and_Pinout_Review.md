@@ -59,10 +59,10 @@ Photo references: esp32/3604a271bf8189bceaa29d38292e8980.jpg, esp32/97ec72021c3e
 
 ## Manufacturing and electrical limits
 
-- Selected transition vias are 0.40 mm copper diameter and 0.20 mm drill, with 0.10 mm annular ring. The KiCad project minimums are set accordingly.
+- Selected transition vias are 0.50 mm copper diameter and 0.30 mm drill, with 0.10 mm annular ring. The KiCad project minimums are set accordingly.
 - JLCPCB's published two-layer capabilities allow small vias; 0.20 mm drill with a via diameter below 0.45 mm may require an extra-cost process option. Confirm the actual order option and quote before fabrication.
 - DRC is geometric validation only. Sustained/peak current, regulator temperature, voltage drop, and assembled behavior remain untested.
 
 ## Release status
 
-Latest KiCad 10.0.8 native DRC: 0 copper/geometric errors, 0 unconnected pads, 0 footprint errors, and 2 local footprint-library mismatch warnings (J3, R_EN1). The GND zone was refilled in the temporary CI review copy, not saved into the source board. No native schematic/ERC or Gerber/Excellon is available. The proposal remains NOT FOR FABRICATION.
+Latest KiCad 10.0.8 native DRC (run #94): 0 copper/geometric errors, 0 unconnected pads, 0 footprint errors, and 2 local footprint-library mismatch warnings (J3, R_EN1). The GND zone was refilled in the temporary CI review copy, not saved into the source board. No native schematic/ERC is available. Gerber/Excellon preview was generated (16-file artifact) but is not a fabrication release. The proposal remains NOT FOR FABRICATION.
