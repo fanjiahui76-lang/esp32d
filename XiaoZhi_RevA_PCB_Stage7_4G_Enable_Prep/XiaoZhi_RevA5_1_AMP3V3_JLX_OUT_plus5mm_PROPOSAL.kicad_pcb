@@ -175,7 +175,7 @@
     (pad "3" thru_hole circle (at 2.5400 -4.0000) (size 1.800 1.800) (drill 1.000) (layers "*.Cu" "*.Mask") (net 10 "MIC_SD"))
     (pad "4" thru_hole circle (at -2.5400 4.0000) (size 1.800 1.800) (drill 1.000) (layers "*.Cu" "*.Mask") (net 1 "GND"))
     (pad "5" thru_hole circle (at 0.0000 4.0000) (size 1.800 1.800) (drill 1.000) (layers "*.Cu" "*.Mask") (net 8 "MIC_WS"))
-    (pad "6" thru_hole circle (at 2.5400 4.0000) (size 1.800 1.800) (drill 1.000) (layers "*.Cu" "*.Mask") (net 9 "+3V3_DEV"))
+    (pad "6" thru_hole circle (at 2.5400 4.0000) (size 1.800 1.800) (drill 1.000) (layers "*.Cu" "*.Mask") (net 9 "MIC_SCK"))
   )
   (footprint "XiaoZhi:Header_1x7_P2.54_Horizontal" (layer "F.Cu") (uuid "3cc33126-3bbe-4c60-bb07-d5c0ed666cdf") (at 18.0000 29.0000 0)
     (descr "MAX98357A: install 180deg vs labelled-side photo; pad1=GND,pad2=VIN,pad3=SD,pad4=GAIN,pad5=DIN,pad6=BCLK,pad7=LRC")
