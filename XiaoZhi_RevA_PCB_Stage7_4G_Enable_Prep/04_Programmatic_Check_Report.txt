@@ -1,39 +1,36 @@
-Rev A.6 partial routing structural report
+Rev A.6 — Partial-routed engineering report
 Date: 2026-12-12
-Board: 90 x 60 mm, two copper layers
+Board outline: 90 x 60 mm, two copper layers.
 
-## Structural checks
-PASS: PCB file parenthesis structure is balanced.
-PASS: 12 footprints are present, including J_LX_OUT.
-PASS: 58 copper track segments and 6 through vias are present.
-PASS: One B.Cu GND zone is defined (board inset 0.5 mm); zone fill has not been generated.
-PASS: No duplicate UUIDs were found in the latest text-level scan.
-PASS: J_LX_OUT pad 1 is +5V_SYS and pad 2 is GND, consistent with the XML netlist.
-PASS: LX-LBCE1 26 x 19 mm four-terminal reference footprint remains marked PRELIM and is not placed as the module body on the main PCB.
+## Routing added in this revision
+- +5V_SYS distribution from J_LX_OUT to ESP32 and both ML307R +5V pins.
+- +3V3_DEV distribution to ESP32 header, MAX98357A, INMP441, TFT and R_EN1.
+- MAX98357A I2S: AMP_DIN, AMP_BCLK, AMP_LRC.
+- INMP441 I2S: MIC_SD, MIC_SCK, MIC_WS.
+- TFT SPI: LCD_BL, LCD_CS, LCD_DC, LCD_RST, LCD_MOSI, LCD_SCLK.
+- ML307R UART: ML307_RXD and ML307_TXD.
+- ML307R active-high EN path through R_EN1 10k pull-up.
+- Four button nets: KEY_TEXT_UP, KEY_TEXT_DOWN, KEY_VOL_UP, KEY_VOL_DOWN.
+- Added a bottom-layer bridge between MAX98357A +3V3 pads 1 and 3 so both power pins are tied to the +3V3_DEV rail.
+- Navigation-button routes were moved to B.Cu in the perimeter corridors to avoid the +3V3 TFT supply trunk and eliminate the previous F.Cu crossing candidates.
 
-## Routed nets (current snapshot)
-- +5V_SYS: 8 segments, 1.2 mm wide, J_LX_OUT to ESP32 5V and both ML307R +5V pins.
-- +3V3_DEV: 12 segments, including J1 pad1/pad2 bridge; feeds R_EN1, MAX98357A VIN/SD, INMP441 VDD and TFT VCC.
-- ML307_RXD / ML307_TXD: 10 segments total, J4G UART to ESP32.
-- AMP_DIN / AMP_BCLK / AMP_LRC: 22 segments and 3 vias, MAX98357A I2S to ESP32.
-- 4G_EN: 6 segments and 3 vias, ML307R EN to R_EN1 10k pull-up.
+## Structural state
+- PCB contains the full set of 12 footprints, including J_LX_OUT.
+- Main functional power and signal nets listed above have copper route paths in the PCB.
+- Multiple F.Cu/B.Cu transitions are present.
+- A B.Cu GND zone is defined, but has not yet been refilled by KiCad.
+- ESP_EN remains only on the ESP32 header in the current netlist; no separate reset/enable circuit is defined.
 
-## Remaining unrouted electrical nets
-- MIC_SD, MIC_SCK, MIC_WS.
-- LCD_BL, LCD_CS, LCD_DC, LCD_RST, LCD_MOSI, LCD_SCLK.
-- KEY_TEXT_UP, KEY_TEXT_DOWN, KEY_VOL_UP, KEY_VOL_DOWN.
-- ESP_EN is currently only assigned to the ESP32 header pin and has no external connection in the present netlist.
+## Still not certified / outstanding
+- KiCad native ERC and DRC have not been run. Text-level geometry review is not a substitute for KiCad DRC.
+- GND zone is not refilled; return-current continuity and thermal reliefs are not verified.
+- No native .kicad_sch schematic exists in this project snapshot.
+- LX-LBCE1 four-terminal module footprint remains PRELIM. Exact terminal centers, drill sizes and copper sizes still contain image-derived estimates; the module body itself remains a separate submodule.
+- J_LX_OUT wire hole size and spacing are provisional.
+- TFT connector position relative to display mounting holes/edges is not frozen.
+- INMP441 and tactile-switch drill sizes remain provisional; tactile-switch internal contact pairing needs final confirmation from the actual part.
+- +5V / +3V3 current capacity, trace temperature rise, boost-module transient capability and ESP32 regulator thermal margin have not been verified.
+- Gerber and Excellon files have not been generated.
 
-## Not completed / not certified
-- KiCad native ERC / DRC has not been run; kicad-cli is not available in the current editing environment.
-- B.Cu GND zone is defined but not refilled; no filled copper polygon is present.
-- The board is only partially routed; no claim of zero unrouted connections is made.
-- Native .kicad_sch schematic is absent.
-- TFT connector-to-screen mounting-hole/edge offsets remain unverified.
-- LX-LBCE1 four-terminal pad centers and drill sizes remain provisional estimates; its module body is a separate submodule.
-- 1.2 mm +5V track width and current/thermal capacity still require electrical and manufacturing review.
-- ESP32 3V3 regulator load / thermal margin and LX-LBCE1 5V sustained/transient capacity remain unvalidated.
-- Gerber / Excellon have not been generated.
-
-## Manufacturing status
-NOT FOR FABRICATION. The current revision is a partial-routing engineering draft, not a production release.
+## Release state
+NOT FOR FABRICATION. This is a routed engineering draft pending native ERC/DRC, copper-zone refill, mechanical review and power/thermal validation.
