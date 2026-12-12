@@ -52,7 +52,7 @@ These are local geometric calculations only. They do not replace KiCad native DR
 3. The project still has no native `.kicad_sch` schematic.
 4. LX-LBCE1's four-pad terminal polarity labels are documented from the seller's annotated image, but its pad-center coordinates and drill sizes remain estimates. Its four-pad footprint is still PRELIM and is not placed on the main board.
 5. J_LX_OUT wire-hole fit, solder-wire mechanical clearance, and current capacity remain unverified.
-6. The GMT020-02-8P TFT module has four corner mounting holes. The user's earlier overall module measurement is approximately 61 x 37 mm; exact hole-center spacing, hole diameter, and the relationship between the connector and module outline still need a reliable dimensioned reference. The current PCB only provides the 1x8 electrical connector and is not yet mechanically aligned to the TFT mounting holes.
+6. The GMT020-02-8P TFT module has four corner mounting holes. The INMP441 and MAX98357A physical pin-row orientations also need a pad-number-to-label assembly cross-check before fabrication. The user's earlier overall module measurement is approximately 61 x 37 mm; exact hole-center spacing, hole diameter, and the relationship between the connector and module outline still need a reliable dimensioned reference. The current PCB only provides the 1x8 electrical connector and is not yet mechanically aligned to the TFT mounting holes.
 7. Four-button physical footprint fit, 5V load/transient capacity, 3.3V regulator load/temperature, and board temperature rise remain unverified.
 8. Gerber and Excellon manufacturing outputs have not been generated.
 
