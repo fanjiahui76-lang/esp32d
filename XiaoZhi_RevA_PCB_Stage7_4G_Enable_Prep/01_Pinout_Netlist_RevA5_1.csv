@@ -51,16 +51,16 @@ J_LCD,5,SDA/MOSI,LCD_MOSI,GMT020-02-8P,SPI TFT; not OLED
 J_LCD,6,SCL/SCLK,LCD_SCLK,GMT020-02-8P,SPI TFT; not OLED
 J_LCD,7,VCC,+3V3_DEV,GMT020-02-8P,SPI TFT; not OLED
 J_LCD,8,GND,GND,GMT020-02-8P,SPI TFT; not OLED
-J_MIC,1,VDD,+3V3_DEV,INMP441,2x3; 8.00mm row spacing; 2.54mm pitch within each row
-J_MIC,2,GND,GND,INMP441,2x3; 8.00mm row spacing; 2.54mm pitch within each row
-J_MIC,3,SD,MIC_SD,INMP441,2x3; 8.00mm row spacing; 2.54mm pitch within each row
-J_MIC,4,SCK,MIC_SCK,INMP441,2x3; 8.00mm row spacing; 2.54mm pitch within each row
-J_MIC,5,WS,MIC_WS,INMP441,2x3; 8.00mm row spacing; 2.54mm pitch within each row
-J_MIC,6,L/R,GND,INMP441,2x3; 8.00mm row spacing; 2.54mm pitch within each row
-J_AMP,1,VIN,+3V3_DEV,MAX98357A,Rev A.5.1: VIN and SD tied to ESP32 3V3 rail per user-supplied wiring guide
-J_AMP,2,GND,GND,MAX98357A,Common ground
-J_AMP,3,SD,+3V3_DEV,MAX98357A,Rev A.5.1: VIN and SD tied to ESP32 3V3 rail per user-supplied wiring guide
-J_AMP,4,GAIN,GND,MAX98357A,Rev A.5.1: GAIN tied to GND per user-supplied wiring guide
+J_MIC,1,GND,GND,INMP441,Module installed 90deg counterclockwise from labelled-side photo; physical GND pad
+J_MIC,2,VDD,+3V3_DEV,INMP441,Module installed 90deg counterclockwise from labelled-side photo; physical VDD pad
+J_MIC,3,SD,MIC_SD,INMP441,Physical SD pad
+J_MIC,4,L/R,GND,INMP441,L/R channel strap to GND for mono input
+J_MIC,5,WS,MIC_WS,INMP441,Physical WS pad
+J_MIC,6,SCK,MIC_SCK,INMP441,Physical SCK pad
+J_AMP,1,GND,GND,MAX98357A,Module installed 180deg relative to labelled-side photo; physical GND pad
+J_AMP,2,VIN,+3V3_DEV,MAX98357A,Module installed 180deg relative to labelled-side photo; VIN pad
+J_AMP,3,SD,+3V3_DEV,MAX98357A,SD pad tied high to +3V3_DEV
+J_AMP,4,GAIN,GND,MAX98357A,GAIN strap to GND
 J_AMP,5,DIN,AMP_DIN,MAX98357A,Audio data/clock signal; GPIO mapping unchanged
 J_AMP,6,BCLK,AMP_BCLK,MAX98357A,Audio data/clock signal; GPIO mapping unchanged
 J_AMP,7,LRC,AMP_LRC,MAX98357A,Audio data/clock signal; GPIO mapping unchanged
@@ -76,14 +76,22 @@ J_4G,9,USB_DN,NC,ML307R carrier 2x6,Not used
 J_4G,10,USB_DP,NC,ML307R carrier 2x6,Not used
 J_4G,11,GND,GND,ML307R carrier 2x6,Right rail GND
 J_4G,12,+5V,+5V_SYS,ML307R carrier 2x6,Right rail +5V input
-SW1,"1,2",TEXT_UP,KEY_TEXT_UP,tact switch,Button shorts signal to GND
-SW1,"3,4",GND,GND,tact switch,Two common contacts on opposite switch side
-SW2,"1,2",TEXT_DOWN,KEY_TEXT_DOWN,tact switch,Button shorts signal to GND
-SW2,"3,4",GND,GND,tact switch,Two common contacts on opposite switch side
-SW3,"1,2",VOL_UP,KEY_VOL_UP,tact switch,Button shorts signal to GND
-SW3,"3,4",GND,GND,tact switch,Two common contacts on opposite switch side
-SW4,"1,2",VOL_DOWN,KEY_VOL_DOWN,tact switch,Button shorts signal to GND
-SW4,"3,4",GND,GND,tact switch,Two common contacts on opposite switch side
+SW1,1,TEXT_UP,KEY_TEXT_UP,tact switch,Active signal-side pad; pad 2 is an internally common duplicate with no PCB net
+SW1,2,duplicate of TEXT_UP,NC,tact switch,No PCB net assigned; same-side contact is internally common with pad 1
+SW1,3,GND,GND,tact switch,Active ground-side pad; pad 4 is an internally common duplicate with no PCB net
+SW1,4,duplicate of GND,NC,tact switch,No PCB net assigned; same-side contact is internally common with pad 3
+SW2,1,TEXT_DOWN,KEY_TEXT_DOWN,tact switch,Active signal-side pad; pad 2 is an internally common duplicate with no PCB net
+SW2,2,duplicate of TEXT_DOWN,NC,tact switch,No PCB net assigned; same-side contact is internally common with pad 1
+SW2,3,GND,GND,tact switch,Active ground-side pad; pad 4 is an internally common duplicate with no PCB net
+SW2,4,duplicate of GND,NC,tact switch,No PCB net assigned; same-side contact is internally common with pad 3
+SW3,1,VOL_UP,KEY_VOL_UP,tact switch,Active signal-side pad; pad 2 is an internally common duplicate with no PCB net
+SW3,2,duplicate of VOL_UP,NC,tact switch,No PCB net assigned; same-side contact is internally common with pad 1
+SW3,3,GND,GND,tact switch,Active ground-side pad; pad 4 is an internally common duplicate with no PCB net
+SW3,4,duplicate of GND,NC,tact switch,No PCB net assigned; same-side contact is internally common with pad 3
+SW4,1,VOL_DOWN,KEY_VOL_DOWN,tact switch,Active signal-side pad; pad 2 is an internally common duplicate with no PCB net
+SW4,2,duplicate of VOL_DOWN,NC,tact switch,No PCB net assigned; same-side contact is internally common with pad 1
+SW4,3,GND,GND,tact switch,Active ground-side pad; pad 4 is an internally common duplicate with no PCB net
+SW4,4,duplicate of GND,NC,tact switch,No PCB net assigned; same-side contact is internally common with pad 3
 J_LX_OUT,1,LX 5V output,+5V_SYS,LX-LBCE1,Virtual electrical source node; physical pad XY and footprint not yet frozen
 J_LX_OUT,2,LX GND output,GND,LX-LBCE1,Virtual electrical source node; physical pad XY and footprint not yet frozen
 R_EN1,1,10k pull-up input,+3V3_DEV,0603 resistor,ML307R active-high EN bias
