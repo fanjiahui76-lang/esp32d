@@ -1,41 +1,35 @@
 # Rev A.6 整板阶段状态
 
 ## 本轮已完成
-- ML307R载板按2×6、2.54mm间距、21.5mm排距布置；BAT不接，两个+5V输入脚接+5V_SYS。
-- ML307R EN按高电平使能处理，增加R_EN1=10k上拉至+3V3_DEV。
-- 保留MAX98357A：VIN/SD接+3V3_DEV，GAIN接GND。
-- 新增LX-LBCE1_26x19_PRELIM四端子参考封装；seller标注图已确认pad1=5V+、pad2=5V-、pad3=B+、pad4=B-，尺寸来源与估算项记录于07文件。
-- 主板新增J_LX_OUT两线接口：pin1=+5V_SYS，pin2=GND；LX-LBCE1模块本体作为独立子模块。
-- 已加入+5V_SYS和+3V3_DEV电源分配铜箔。
-- 已布ML307R UART RX/TX、4G_EN、MAX98357A三条I2S、INMP441三条I2S、TFT六条SPI，以及四个按键网络。
-- 补齐MAX98357A两个+3V3供电脚之间的底层连接。
-- 导航按键走线已改至B.Cu周边通道，避开TFT 3.3V供电主干及先前F.Cu交叉候选。
-- 本轮修正：AMP_LRC换层点移动到(85,12.5)，避开KEY_VOL_UP路径；TEXT_UP/TEXT_DOWN路径绕过ESP32排针孔位间隙，并精确接到J3 pad10/pad9中心。
-- 本轮修正：4G_EN走线由板边x=0.35mm内移至x=0.50mm并加宽至0.25mm；ML307_RXD左侧路径从x=0.80mm内移至x=1.20mm。
-- 本轮修正：MIC_SD/MIC_SCK及LCD_CS相关过孔缩小为0.40mm铜环/0.20mm钻孔；麦克风和LCD_DC局部短线收窄至0.15mm，以改善局部净空。
-- 四个按键功能映射保持不变；轻触开关pad1=功能信号、pad3=GND，pad2/pad4作为同侧内部共脚的重复引脚保留为NC，避免在按键底下添加与音频线冲突的铜桥。
-- 对提案板完成坐标静态扫描：220条走线、17个过孔、97个焊盘；异网同层走线、过孔-走线、走线-焊盘、过孔-焊盘、过孔-过孔均未发现低于0.20mm的几何间距；所有非GND网络静态连通图均为单一连通分量。此项不是KiCad原生DRC。
+- ESP32-S3 两排 1×22 接口按 DevKitC-1 排针方向布置；BOOT/RST 为 ESP32 原有功能，不计入新增四键。
+- ML307R 2×6 载板按 2.54 mm 间距、21.5 mm 排距布置；BAT 不接，两个 +5V 输入脚接 +5V_SYS，EN 由 R_EN1=10k 上拉到 +3V3_DEV。
+- MAX98357A 标签面照片显示物理针脚从左到右为 LRC、BCLK、DIN、GAIN、SD、VIN、GND。模块相对标签面照片旋转 180° 安装；J_AMP pad1–7 映射为 GND、VIN(+3V3_DEV)、SD(+3V3_DEV)、GAIN(GND)、DIN、BCLK、LRC。
+- INMP441 标签面照片显示两列三脚：左列自上而下为 L/R、WS、SCK；右列自上而下为 GND、VDD、SD。模块相对标签面照片逆时针旋转 90° 安装；J_MIC pad1–6 映射为 GND、VDD(+3V3_DEV)、SD、L/R(GND)、WS、SCK。
+- 已重新布置 MIC_SCK 底层绕行，避开 MIC_SD/MIC_WS 转换过孔附近的铜箔拥挤区。
+- MAX98357A VIN 与 SD 两个 +3V3 供电脚已通过铜箔连接；MIC VDD 支路接入 +3V3_DEV。最新 DRC 已确认这些电源焊盘没有未连接项。
+- TFT 六条 SPI 信号、INMP441 三条 I2S、MAX98357A 三条 I2S、ML307R UART/4G_EN、四个新增按键均已布线。
+- 四个新增按键映射：VOL_UP=GPIO13、VOL_DOWN=GPIO14、TEXT_UP=GPIO38、TEXT_DOWN=GPIO39。实体开关 pad1 接功能信号、pad3 接 GND，pad2/pad4 暂作 NC 重复脚；实际内部共脚关系及引脚直径仍须以实物确认。
+- J_LX_OUT 两线接口：pad1=+5V_SYS、pad2=GND；LX-LBCE1 作为独立子模块。端子极性编号见 07 文件，孔位仍为 PRELIM。
+- 4G_EN 已远离板边并与 ML307_RXD 拉开距离；MOSI、MIC、LCD 路由已完成局部净空调整。
+- 关键过孔采用 0.40 mm 铜环直径、0.20 mm 钻孔；项目约束设置为最小过孔直径 0.40 mm、最小钻孔 0.20 mm、最小环宽 0.10 mm。
+- 最新 KiCad 10.0.8 原生 DRC 在临时副本中填充 GND zone 后，结果为 0 个铜间距/几何 DRC 错误、0 个未连接焊盘、0 个 footprint errors；剩余 2 项 lib_footprint_mismatch 本地覆盖警告（J3、R_EN1）。
 
-## 当前未完成
-- B.Cu GND zone已定义但尚未在KiCad中填充；地回流路径和热焊盘未验证。
-- 仍需在KiCad原生DRC中复核全部几何规则；本轮自定义坐标扫描的间距问题已处理，但不能替代原生DRC。
-- KiCad原生ERC/DRC尚未运行；当前的文本和几何检查不能代替原生DRC。
-- 当前工程没有原生KiCad .kicad_sch。
-- LX-LBCE1四端子参考封装仍为PRELIM；极性编号已按商家标注图记录，但端子XY及钻孔/铜环尺寸含图像估算。
-- J_LX_OUT焊线孔径/间距仍为暂定。
-- TFT模块实物有四角安装孔；用户此前给出的整体尺寸约61×37mm。当前PCB仅有1×8电气排针，安装孔中心距、孔径及排针相对位置尚未冻结。
-- INMP441封装的2×3孔位朝向/Pad编号与圆形模块实物标签尚需逐脚核对；MAX98357A模块虽为7针2.54mm排针，但照片中的实体顺序与当前Pad1→Pad7网名顺序存在差异：即使按180°翻转，VIN/GND两脚仍对调，必须核对模块针脚编号后才能冻结。轻触开关焊孔直径仍为暂定，pad1/2与pad3/4内部共脚关系需在最终装配前用实际开关核实。
-- +5V持续/瞬态能力、3.3V稳压器负载与温升、走线载流能力均未验证。
-- Gerber/Excellon尚未生成。
-- 最近一轮原生DRC之后又提交了MOSI、MIC_SCK/MIC_WS/MIC_SD、LCD_CS候选重布线；这些最新修改必须等待下一轮KiCad 10原生DRC报告复核，尚不能标记为通过。
+## 当前仍未完成
+- 源 PCB 的 B.Cu GND zone 仍只有区域定义，尚未保存已填充铜多边形；最新 DRC 在临时副本中执行 refill，并确认无未连接焊盘。打开源 PCB 后需按 B 填充并检查回流和热焊盘。
+- 仍有 2 项本地封装库覆盖警告：J3 / Header_1x22_P2.54_Horizontal、R_EN1 / R_0603_1608Metric_Pullup。它们不是铜间距、短路或未连接错误；应在不改变 pad/net 的前提下完成库同步。
+- 当前工程没有原生 KiCad .kicad_sch，因此尚未运行 ERC。
+- GMT020-02-8P TFT 整体约 61×37 mm 且有四角安装孔；精确孔中心距、孔径、孔边距与 1×8 排针相对位置未冻结，当前 PCB 不含已验证的四孔安装样式。
+- LX-LBCE1 26×19 mm 子模块的端子孔中心、钻孔/铜环尺寸仍含图像估算；J_LX_OUT 实际焊线孔适配仍待验证。
+- 轻触开关的 1.3 mm 暂定钻孔、引脚直径及 pad1/2 与 pad3/4 内部导通关系尚未用实物确认。
+- ML307R 载板最终孔距与模块边缘机械配合仍需 1:1 核对。
+- +5V 持续/瞬态供电能力、3.3V 稳压器负载、线路压降及温升尚未实测。
+- Gerber/Excellon 尚未生成。
 
-## 生产状态
-NOT FOR FABRICATION。当前为已布主要电源和信号网络的工程草案，仍需GND填充、KiCad ERC/DRC、机械检查及电源/温升验证。
+## 当前生产状态
+NOT FOR FABRICATION。最新原生 DRC 已排除铜间距和未连接错误，但机械安装、电源与温升验证、原理图/ERC、两项库同步警告及最终制造数据检查仍未完成。
 
-
-## KiCad 10.0.8 native DRC result (2026-12-12)
-- GitHub Actions run #47 executed KiCad 10.0.8 native `kicad-cli pcb drc` with `--refill-zones --save-board --severity-all --exit-code-violations` on a temporary copy of the proposal PCB.
-- Result: 0 errors, 2 warning-level `lib_footprint_mismatch` findings (J3 / Header_1x22_P2.54_Horizontal and R_EN1 / R_0603_1608Metric_Pullup), 0 unconnected pads, 0 footprint errors.
-- The temporary copy had its zones refilled before DRC; the source PCB in the repository was not overwritten by this run.
-- The two library-versus-instance warnings remain open and must be reconciled, not suppressed. See [11_KiCad_10_Native_DRC_Review.md](11_KiCad_10_Native_DRC_Review.md).
-- This was PCB DRC only; there is no native schematic, so ERC has not been run. Electrical load/transient, thermal, and final mechanical validation remain open.
+## 最新 KiCad 10.0.8 原生 DRC
+- Workflow run: 49000528263；reviewed source board blob: a1c8f7b8b723bfaa63719a760a2a0424879d0ac4。
+- Result: 0 copper/geometric DRC errors, 0 unconnected pads, 0 footprint errors, 2 local lib_footprint_mismatch warnings (J3 and R_EN1)。
+- DRC 临时副本执行 --refill-zones --save-board；源 PCB 不会被临时 DRC 流程覆盖。
+- 完整报告及检查限制见 11_KiCad_10_Native_DRC_Review.md。
