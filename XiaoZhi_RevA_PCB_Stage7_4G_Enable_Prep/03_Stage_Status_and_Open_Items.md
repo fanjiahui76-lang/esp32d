@@ -31,3 +31,11 @@
 
 ## 生产状态
 NOT FOR FABRICATION。当前为已布主要电源和信号网络的工程草案，仍需GND填充、KiCad ERC/DRC、机械检查及电源/温升验证。
+
+
+## KiCad 10.0.8 native DRC result (2026-12-12)
+- GitHub Actions run #47 executed KiCad 10.0.8 native `kicad-cli pcb drc` with `--refill-zones --save-board --severity-all --exit-code-violations` on a temporary copy of the proposal PCB.
+- Result: 0 errors, 2 warning-level `lib_footprint_mismatch` findings (J3 / Header_1x22_P2.54_Horizontal and R_EN1 / R_0603_1608Metric_Pullup), 0 unconnected pads, 0 footprint errors.
+- The temporary copy had its zones refilled before DRC; the source PCB in the repository was not overwritten by this run.
+- The two library-versus-instance warnings remain open and must be reconciled, not suppressed. See [11_KiCad_10_Native_DRC_Review.md](11_KiCad_10_Native_DRC_Review.md).
+- This was PCB DRC only; there is no native schematic, so ERC has not been run. Electrical load/transient, thermal, and final mechanical validation remain open.
