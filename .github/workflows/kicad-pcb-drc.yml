@@ -1,0 +1,66 @@
+name: KiCad PCB DRC
+
+on:
+  push:
+    branches:
+      - proposal/jlx-out-plus5mm
+    paths:
+      - "XiaoZhi_RevA_PCB_Stage7_4G_Enable_Prep/**"
+      - ".github/workflows/kicad-pcb-drc.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "XiaoZhi_RevA_PCB_Stage7_4G_Enable_Prep/**"
+      - ".github/workflows/kicad-pcb-drc.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pcb-drc:
+    name: Refill zones and run native DRC
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Run KiCad 10.0.8 DRC on a temporary copy
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          IMAGE="kicad/kicad:10.0.8"
+          PROJECT_DIR="XiaoZhi_RevA_PCB_Stage7_4G_Enable_Prep"
+          WORK_DIR="$RUNNER_TEMP/kicad-drc"
+          mkdir -p "$WORK_DIR"
+
+          cp "$PROJECT_DIR/XiaoZhi_RevA5_1_AMP3V3_JLX_OUT_plus5mm_PROPOSAL.kicad_pcb" "$WORK_DIR/review.kicad_pcb"
+          cp "$PROJECT_DIR/XiaoZhi_RevA5_1_AMP3V3.kicad_pro" "$WORK_DIR/review.kicad_pro"
+          cp "$PROJECT_DIR/fp-lib-table" "$WORK_DIR/fp-lib-table"
+          cp -R "$PROJECT_DIR/XiaoZhi.pretty" "$WORK_DIR/XiaoZhi.pretty"
+
+          docker pull "$IMAGE"
+          set +e
+          docker run --rm \
+            -v "$WORK_DIR:/work" \
+            -w /work \
+            "$IMAGE" \
+            sh -lc 'kicad-cli version && kicad-cli pcb drc --refill-zones --save-board --format report --output /work/drc.rpt --severity-all --exit-code-violations /work/review.kicad_pcb' \
+            2>&1 | tee "$WORK_DIR/kicad-drc.log"
+          STATUS=${PIPESTATUS[0]}
+          set -e
+          exit "$STATUS"
+
+      - name: Upload DRC report and refilled temporary board
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kicad-drc-results
+          path: |
+            ${{ runner.temp }}/kicad-drc/drc.rpt
+            ${{ runner.temp }}/kicad-drc/kicad-drc.log
+            ${{ runner.temp }}/kicad-drc/review.kicad_pcb
+          if-no-files-found: warn
