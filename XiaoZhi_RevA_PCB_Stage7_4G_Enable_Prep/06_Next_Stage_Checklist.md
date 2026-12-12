@@ -1,32 +1,30 @@
 # Rev A.6 下一阶段检查清单
 
-## 已完成本轮
-- ML307R 载板明确为2×6双排排针，间距2.54mm、排距21.5mm。
-- 左排pin1..6：BAT、EN、RXD、TXD、GND、+5V；右排pin1..6：BOOT、NET、USB_DN、USB_DP、GND、+5V。
-- BAT不接；两个+5V引脚接+5V_SYS；GND共地；UART为载板对外3.3V TTL。
-- 新增R_EN1=10k上拉，将EN拉至+3V3_DEV；用户商品资料标注EN高电平使能。
-- MAX98357A VIN/SD=3V3，GAIN=GND。
-- LX-LBCE1 26×19mm模块参考封装已建立；主板J_LX_OUT两线接口已加入，pin1=+5V_SYS、pin2=GND。
-- 已有58段布线、6个过孔；完成+5V_SYS、+3V3_DEV、ML307R UART、4G_EN和MAX98357A I2S网络的布线。
-- 已定义B.Cu GND zone，但尚未进行KiCad填充。
+## 已完成
+- ML307R 2×6载板排针位置、+5V/GND、UART和EN上拉网络。
+- MAX98357A电源配置及I2S音频信号布线。
+- INMP441三条I2S麦克风信号布线。
+- TFT六条SPI信号布线。
+- 四个按键网络布线。
+- +5V_SYS、+3V3_DEV电源分配；MAX98357A两个3V3电源脚已在底层接通。
+- LX-LBCE1独立模块参考封装和J_LX_OUT两线供电接口。
 
 ## 下一阶段工程任务
-1. 完成MIC_SD、MIC_SCK、MIC_WS三条I2S麦克风信号布线。
-2. 完成LCD_BL、LCD_CS、LCD_DC、LCD_RST、LCD_MOSI、LCD_SCLK六条TFT SPI信号布线。
-3. 完成四个按键网络KEY_TEXT_UP、KEY_TEXT_DOWN、KEY_VOL_UP、KEY_VOL_DOWN布线。
-4. 检查ESP_EN是否需要外接复位/使能电路，按最终原理图决定。
-5. 复核所有电源与信号走线的间距、过孔、板边和器件机械净空。
-6. 确认TFT排针相对四角安装孔和模块边缘的偏移。
-7. 按实物针脚厚度核定INMP441与四脚按键孔径，并确认按键内部导通关系。
-8. 完成完整KiCad原理图并从原理图同步PCB网表。
-9. 核算LX-LBCE1 5V输出同时给ESP32与ML307R供电时的持续/瞬态能力。
-10. 评估ESP32板载3V3稳压器驱动TFT、INMP441和MAX98357A的总负载与温升。
-11. 在KiCad环境填充GND zone并运行ERC/DRC，处理错误后再生成Gerber/Excellon。
+1. 在KiCad中打开主PCB，重新填充B.Cu GND zone，检查地平面是否被分割、连接是否合理。
+2. 运行KiCad原生DRC，处理全部短路、间距、未连接和板边错误；原生ERC需在补齐原理图后运行。
+3. 检查按键走线改层后的实体净空、板边余量和过孔间距。
+4. 检查TFT模块与显示屏安装孔、排针的实际机械关系。
+5. 检查LX-LBCE1与J_LX_OUT的接线方式、线径和焊孔适配。
+6. 核算LX-LBCE1在ESP32与ML307R同时工作时的持续/瞬态电流能力。
+7. 评估ESP32板载3.3V稳压器的负载和温升。
+8. 核算+5V/+3V3走线宽度、铜厚、温升和压降。
+9. 补齐原生KiCad原理图，与PCB网络表一致后再运行ERC。
+10. 全部检查通过后再生成Gerber/Excellon。
 
 ## 仍禁止投产的原因
-- 当前仍有麦克风、TFT和按键等信号网络未布线。
-- 当前有58段铜箔线、6个过孔和1个尚未填充的B.Cu GND zone。
-- 没有原生KiCad .kicad_sch。
-- LX-LBCE1端子孔位/钻孔仍含估算，模块本体未放置在主板上。
-- TFT机械定位未冻结。
-- KiCad原生ERC/DRC尚未运行，Gerber/Excellon尚未生成。
+- GND zone尚未填充。
+- KiCad原生ERC/DRC尚未运行。
+- TFT机械尺寸未冻结。
+- LX-LBCE1预备封装和焊线孔尺寸仍有估算。
+- 电源持续/瞬态和温升尚未验证。
+- 无Gerber/Excellon生产文件。
