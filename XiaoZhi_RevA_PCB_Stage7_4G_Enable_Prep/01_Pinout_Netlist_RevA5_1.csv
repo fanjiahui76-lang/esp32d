@@ -76,14 +76,22 @@ J_4G,9,USB_DN,NC,ML307R carrier 2x6,Not used
 J_4G,10,USB_DP,NC,ML307R carrier 2x6,Not used
 J_4G,11,GND,GND,ML307R carrier 2x6,Right rail GND
 J_4G,12,+5V,+5V_SYS,ML307R carrier 2x6,Right rail +5V input
-SW1,"1,2",TEXT_UP,KEY_TEXT_UP,tact switch,Button shorts signal to GND
-SW1,"3,4",GND,GND,tact switch,Two common contacts on opposite switch side
-SW2,"1,2",TEXT_DOWN,KEY_TEXT_DOWN,tact switch,Button shorts signal to GND
-SW2,"3,4",GND,GND,tact switch,Two common contacts on opposite switch side
-SW3,"1,2",VOL_UP,KEY_VOL_UP,tact switch,Button shorts signal to GND
-SW3,"3,4",GND,GND,tact switch,Two common contacts on opposite switch side
-SW4,"1,2",VOL_DOWN,KEY_VOL_DOWN,tact switch,Button shorts signal to GND
-SW4,"3,4",GND,GND,tact switch,Two common contacts on opposite switch side
+SW1,1,TEXT_UP,KEY_TEXT_UP,tact switch,Active signal-side pad; pad 2 is an internally common duplicate with no PCB net
+SW1,2,duplicate of TEXT_UP,NC,tact switch,No PCB net assigned; same-side contact is internally common with pad 1
+SW1,3,GND,GND,tact switch,Active ground-side pad; pad 4 is an internally common duplicate with no PCB net
+SW1,4,duplicate of GND,NC,tact switch,No PCB net assigned; same-side contact is internally common with pad 3
+SW2,1,TEXT_DOWN,KEY_TEXT_DOWN,tact switch,Active signal-side pad; pad 2 is an internally common duplicate with no PCB net
+SW2,2,duplicate of TEXT_DOWN,NC,tact switch,No PCB net assigned; same-side contact is internally common with pad 1
+SW2,3,GND,GND,tact switch,Active ground-side pad; pad 4 is an internally common duplicate with no PCB net
+SW2,4,duplicate of GND,NC,tact switch,No PCB net assigned; same-side contact is internally common with pad 3
+SW3,1,VOL_UP,KEY_VOL_UP,tact switch,Active signal-side pad; pad 2 is an internally common duplicate with no PCB net
+SW3,2,duplicate of VOL_UP,NC,tact switch,No PCB net assigned; same-side contact is internally common with pad 1
+SW3,3,GND,GND,tact switch,Active ground-side pad; pad 4 is an internally common duplicate with no PCB net
+SW3,4,duplicate of GND,NC,tact switch,No PCB net assigned; same-side contact is internally common with pad 3
+SW4,1,VOL_DOWN,KEY_VOL_DOWN,tact switch,Active signal-side pad; pad 2 is an internally common duplicate with no PCB net
+SW4,2,duplicate of VOL_DOWN,NC,tact switch,No PCB net assigned; same-side contact is internally common with pad 1
+SW4,3,GND,GND,tact switch,Active ground-side pad; pad 4 is an internally common duplicate with no PCB net
+SW4,4,duplicate of GND,NC,tact switch,No PCB net assigned; same-side contact is internally common with pad 3
 J_LX_OUT,1,LX 5V output,+5V_SYS,LX-LBCE1,Virtual electrical source node; physical pad XY and footprint not yet frozen
 J_LX_OUT,2,LX GND output,GND,LX-LBCE1,Virtual electrical source node; physical pad XY and footprint not yet frozen
 R_EN1,1,10k pull-up input,+3V3_DEV,0603 resistor,ML307R active-high EN bias
