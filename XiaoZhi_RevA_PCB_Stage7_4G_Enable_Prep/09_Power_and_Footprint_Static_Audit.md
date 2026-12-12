@@ -36,6 +36,16 @@ Therefore, the specific 0.163 mm clearance finding at the old X=27.0 mm connecto
 
 The seven TRACK_WIDTH findings in the uploaded report are based on its stated netclass widths (PWR3V3 0.8 mm and default 0.25 mm). The currently fetched `.kicad_pro` contains only the Default netclass (0.25 mm track width, 0.2 mm clearance) and no PWR3V3/PWR5V netclass assignments. Consequently, those width findings need to be checked against the intended electrical design rules and actual load current; they should not be treated as confirmed native KiCad DRC errors merely from this script report.
 
+## MAX98357A 3V3 supply branch update
+
+The uploaded DRC-equivalent report flagged the 0.25 mm `+3V3_DEV` segment from (20,25) to (15.46,29). This branch feeds the MAX98357A supply connection, so it was widened and rerouted in the proposal PCB:
+- New F.Cu path: (20,25) -> (20,27) -> (15.46,27) -> (15.46,29).
+- All three new segments are 0.80 mm wide.
+- The MAX98357A VIN and SD pads remain on `+3V3_DEV`; their existing 0.80 mm B.Cu link is retained.
+- Local geometry check found at least 0.50 mm copper-edge clearance from the new route to the nearby 0.60 mm 4G_EN via at (18,25.8), and at least 0.675 mm to the adjacent 0.25 mm 4G_EN track. This is a local calculation, not native DRC.
+
+The three other 0.25 mm `+3V3_DEV` segments in the uploaded report lead to R_EN1's 10 kΩ pull-up pad. They carry the pull-up bias current rather than the MAX98357A supply current, so they have not been indiscriminately widened.
+
 ## PCB-to-netlist reference and pad assignment cross-check
 
 A static comparison was run between the current proposal PCB and `XiaoZhi_RevA5_1_AMP3V3.net`:
