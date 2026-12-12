@@ -123,7 +123,7 @@
   (footprint "XiaoZhi:ML307R_Carrier_2x6_P2.54_RowPitch21.5" (layer "F.Cu") (uuid "d9f81a9c-287c-4173-bbc0-07ad5054aa1c") (at 13.5000 11.5000 0)
     (descr "Seller pinout drawing: left BAT/EN/RXD/TXD/GND/+5V; right BOOT/NET/USB_DN/USB_DP/GND/+5V")
     (attr through_hole)
-    (property "Reference" "J4G" (at 0.000 -3.200 0) (layer "F.SilkS") (effects (font (size 1.0 1.0) (thickness 0.15))))
+    (property "Reference" "J_4G" (at 0.000 -3.200 0) (layer "F.SilkS") (effects (font (size 1.0 1.0) (thickness 0.15))))
     (property "Value" "ML307R_CARRIER_2x6" (at 0.000 3.200 0) (layer "F.Fab") (effects (font (size 1.0 1.0) (thickness 0.15))))
     (fp_line (start -12.1 -10) (end 12.1 -10) (stroke (width 0.12) (type default)) (layer "F.SilkS"))
     (fp_line (start 12.1 -10) (end 12.1 10) (stroke (width 0.12) (type default)) (layer "F.SilkS"))
