@@ -51,8 +51,8 @@ J_LCD,5,SDA/MOSI,LCD_MOSI,GMT020-02-8P,SPI TFT; not OLED
 J_LCD,6,SCL/SCLK,LCD_SCLK,GMT020-02-8P,SPI TFT; not OLED
 J_LCD,7,VCC,+3V3_DEV,GMT020-02-8P,SPI TFT; not OLED
 J_LCD,8,GND,GND,GMT020-02-8P,SPI TFT; not OLED
-J_MIC,1,GND,GND,INMP441,Module installed 90deg clockwise from labelled-side photo; physical GND pad
-J_MIC,2,VDD,+3V3_DEV,INMP441,Module installed 90deg clockwise from labelled-side photo; physical VDD pad
+J_MIC,1,GND,GND,INMP441,Module installed 90deg counterclockwise from labelled-side photo; physical GND pad
+J_MIC,2,VDD,+3V3_DEV,INMP441,Module installed 90deg counterclockwise from labelled-side photo; physical VDD pad
 J_MIC,3,SD,MIC_SD,INMP441,Physical SD pad
 J_MIC,4,L/R,GND,INMP441,L/R channel strap to GND for mono input
 J_MIC,5,WS,MIC_WS,INMP441,Physical WS pad
