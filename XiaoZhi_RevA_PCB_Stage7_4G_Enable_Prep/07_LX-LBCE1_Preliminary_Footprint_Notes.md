@@ -13,6 +13,7 @@ This is a **provisional mechanical footprint** for the blue USB-C LX-LBCE1 modul
 - User's later photographs show the actual blue USB-C module from both sides with a ruler alongside the long edge. They are consistent with the 26 x 19 mm module and confirm that the terminals must be treated as two-dimensional locations, not collapsed onto one line.
 - The user's earlier correction that the 5V terminal positions and B- are offset in two dimensions is retained.
 - The seller image also shows 5.50 mm and 7.97 mm reference dimensions. Their extension lines do not unambiguously terminate at the four wire-pad centers, so they are preserved as reference values rather than incorrectly forcing them into pad-center coordinates.
+- The original electrical netlist defines J_LX_OUT pin 1 as +5V_SYS and pin 2 as GND. The full-module reference footprint therefore numbers pad 1 as 5V+ and pad 2 as 5V- to remain consistent with that interface.
 
 ## Coordinate convention
 
@@ -20,8 +21,8 @@ Origin is the geometric center of the 26 x 19 mm board envelope. +X goes right; 
 
 | Pad | Net / marking | X from left edge (mm) | Y from top edge (mm) | Local X (mm) | Local Y (mm) |
 |---|---|---:|---:|---:|---:|
-| 1 | 5V- (input/output -) | 1.00 | 2.40 | -12.00 | -7.10 |
-| 2 | 5V+ (input/output +) | 24.80 | 2.40 | 11.80 | -7.10 |
+| 1 | 5V+ (input/output +) | 24.80 | 2.40 | 11.80 | -7.10 |
+| 2 | 5V- (input/output -) | 1.00 | 2.40 | -12.00 | -7.10 |
 | 3 | B+ | 3.00 | 17.00 | -10.00 | 7.50 |
 | 4 | B- | 20.00 | 17.00 | 7.00 | 7.50 |
 
