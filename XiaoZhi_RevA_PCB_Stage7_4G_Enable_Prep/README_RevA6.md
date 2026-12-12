@@ -6,9 +6,9 @@
 - `XiaoZhi_RevA5_1_AMP3V3.kicad_pcb`：已加入R_EN1和新的4G位置的KiCad PCB草案（仍未布线）
 - `XiaoZhi_RevA5_1_AMP3V3.kicad_pro`：KiCad项目配置
 - `XiaoZhi_RevA5_1_AMP3V3.net`：已加入R_EN1节点的XML网表草案
-- `XiaoZhi.pretty/`：自定义封装库，新增0603电阻及`LX-LBCE1_26x19_PRELIM.kicad_mod`初版封装
+- `XiaoZhi.pretty/`：自定义封装库，含0603电阻、`LX-LBCE1_26x19_PRELIM.kicad_mod`模块参考封装，以及`SolderWire_1x02_P2.54_PRELIM.kicad_mod`主板两线输出接口
 - `07_LX-LBCE1_Preliminary_Footprint_Notes.md`：LX-LBCE1封装坐标来源、估算项与未冻结说明
 - CSV/MD：逐针网表、电源树、设计状态及未决项
 - 预览图：Rev A.6布局示意
 
-重要：此版没有原生`.kicad_sch`，没有铜箔走线/铺铜，也没有运行KiCad ERC/DRC。LX-LBCE1现有的是初版预备封装，端子孔中心/孔径仍含估算且尚未放入主PCB；不能用于PCB厂家投产。
+重要：此版没有原生`.kicad_sch`，没有铜箔走线/铺铜，也没有运行KiCad ERC/DRC。主板已放置J_LX_OUT两线接口（pin1=+5V_SYS、pin2=GND），LX-LBCE1模块本体仍作为独立子模块连接；四端子模块参考封装尚未冻结，接口孔径/间距也属暂定；不能用于PCB厂家投产。
