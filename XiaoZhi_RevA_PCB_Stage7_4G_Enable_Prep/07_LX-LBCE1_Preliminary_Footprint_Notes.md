@@ -12,6 +12,7 @@ This is a **provisional mechanical footprint** for the blue USB-C LX-LBCE1 modul
 - Seller product image labels the four wire pads as 5V input/output negative, 5V input/output positive, battery positive (B+), and battery negative (B-).
 - User's later photographs show the actual blue USB-C module from both sides with a ruler alongside the long edge. They are consistent with the 26 x 19 mm module and confirm that the terminals must be treated as two-dimensional locations, not collapsed onto one line.
 - The user's earlier correction that the 5V terminal positions and B- are offset in two dimensions is retained.
+- The seller image also shows 5.50 mm and 7.97 mm reference dimensions. Their extension lines do not unambiguously terminate at the four wire-pad centers, so they are preserved as reference values rather than incorrectly forcing them into pad-center coordinates.
 
 ## Coordinate convention
 
