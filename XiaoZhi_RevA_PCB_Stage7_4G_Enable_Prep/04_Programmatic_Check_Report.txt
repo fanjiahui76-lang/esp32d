@@ -1,15 +1,39 @@
-Rev A.6 programmatic structural checks
+Rev A.6 partial routing structural report
+Date: 2026-12-12
+Board: 90 x 60 mm, two copper layers
 
-PASS: ML307R footprint retained as 2x6, 2.54mm pitch, 21.5mm row pitch.
-PASS: J_4G pad 6 and pad 12 are +5V_SYS; pad 1 BAT is NC.
-PASS: J_4G pad 2 EN remains on 4G_EN and is now biased via R_EN1 10k to +3V3_DEV.
-PASS: MAX98357A VIN/SD are +3V3_DEV; GAIN/GND pins are GND.
-PASS: INMP441 footprint row spacing 8.00mm and within-row pitch 2.54mm.
-PASS: board outline remains 90x60mm.
-PASS (text-level structural check): J_LX_OUT solder-wire connector added; pad 1 is +5V_SYS and pad 2 is GND, matching the existing XML netlist.
-PASS (text-level structural check): J_LX_OUT placed at X=27.0mm, Y=34.5mm; 2.54mm pitch and 1.2mm drill are provisional assumptions.
-PASS: LX-LBCE1 four-terminal reference footprint is retained in the custom library; pad 1=5V+, pad 2=5V-, pad 3=B+, pad 4=B-.
+## Structural checks
+PASS: PCB file parenthesis structure is balanced.
+PASS: 12 footprints are present, including J_LX_OUT.
+PASS: 58 copper track segments and 6 through vias are present.
+PASS: One B.Cu GND zone is defined (board inset 0.5 mm); zone fill has not been generated.
+PASS: No duplicate UUIDs were found in the latest text-level scan.
+PASS: J_LX_OUT pad 1 is +5V_SYS and pad 2 is GND, consistent with the XML netlist.
+PASS: LX-LBCE1 26 x 19 mm four-terminal reference footprint remains marked PRELIM and is not placed as the module body on the main PCB.
 
-NOT RUN: KiCad ERC / DRC (kicad-cli not installed in this environment).
-NOT PRESENT: copper tracks, filled zones, native .kicad_sch, Gerber, Excellon.
-NOT FROZEN: LX-LBCE1 four-terminal reference pad XY/drill sizes, J_LX_OUT wire fit, and TFT connector-to-screen-edge/hole offsets.
+## Routed nets (current snapshot)
+- +5V_SYS: 8 segments, 1.2 mm wide, J_LX_OUT to ESP32 5V and both ML307R +5V pins.
+- +3V3_DEV: 12 segments, including J1 pad1/pad2 bridge; feeds R_EN1, MAX98357A VIN/SD, INMP441 VDD and TFT VCC.
+- ML307_RXD / ML307_TXD: 10 segments total, J4G UART to ESP32.
+- AMP_DIN / AMP_BCLK / AMP_LRC: 22 segments and 3 vias, MAX98357A I2S to ESP32.
+- 4G_EN: 6 segments and 3 vias, ML307R EN to R_EN1 10k pull-up.
+
+## Remaining unrouted electrical nets
+- MIC_SD, MIC_SCK, MIC_WS.
+- LCD_BL, LCD_CS, LCD_DC, LCD_RST, LCD_MOSI, LCD_SCLK.
+- KEY_TEXT_UP, KEY_TEXT_DOWN, KEY_VOL_UP, KEY_VOL_DOWN.
+- ESP_EN is currently only assigned to the ESP32 header pin and has no external connection in the present netlist.
+
+## Not completed / not certified
+- KiCad native ERC / DRC has not been run; kicad-cli is not available in the current editing environment.
+- B.Cu GND zone is defined but not refilled; no filled copper polygon is present.
+- The board is only partially routed; no claim of zero unrouted connections is made.
+- Native .kicad_sch schematic is absent.
+- TFT connector-to-screen mounting-hole/edge offsets remain unverified.
+- LX-LBCE1 four-terminal pad centers and drill sizes remain provisional estimates; its module body is a separate submodule.
+- 1.2 mm +5V track width and current/thermal capacity still require electrical and manufacturing review.
+- ESP32 3V3 regulator load / thermal margin and LX-LBCE1 5V sustained/transient capacity remain unvalidated.
+- Gerber / Excellon have not been generated.
+
+## Manufacturing status
+NOT FOR FABRICATION. The current revision is a partial-routing engineering draft, not a production release.
