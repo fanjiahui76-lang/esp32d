@@ -19,31 +19,38 @@ The two-pad connector retains 2.54 mm pitch. Pad 1 is +5V_SYS; pad 2 is GND. The
 
 ## Other intentional changes in the proposal PCB
 
-The complete proposal PCB is not limited to the J_LX_OUT move. It also contains these separate changes relative to the main baseline:
+The complete proposal PCB includes additional changes relative to the main baseline:
 1. ML307R footprint reference corrected from `J4G` to `J_4G`, matching the netlist reference.
-2. The MAX98357A `+3V3_DEV` branch was rerouted from one 0.25 mm diagonal segment to a three-segment 0.80 mm route: (20,25) -> (20,27) -> (15.46,27) -> (15.46,29).
-3. The `KEY_TEXT_UP` and `KEY_TEXT_DOWN` routes were replaced with shorter local routes and four vias instead of the former long perimeter routes. The current net names remain `KEY_TEXT_UP` and `KEY_TEXT_DOWN`; no BOOT/RST function was added to these buttons.
+2. The MAX98357A `+3V3_DEV` branch was widened and rerouted using 0.80 mm F.Cu segments.
+3. `KEY_TEXT_UP` and `KEY_TEXT_DOWN` were rerouted through the gaps between ESP32 header pads, with their endpoints aligned to J3 pad10/pad9. The user-confirmed GPIO assignments remain GPIO38/GPIO39; BOOT/RST were not substituted.
+4. The `AMP_LRC` transition via was moved away from the KEY_VOL_UP route; local MIC_SD/MIC_SCK and LCD_CS/LCD_DC via clearances were improved using smaller vias and short local neckdowns.
+5. The `4G_EN` route was moved inward from the board edge and widened to 0.25 mm; `ML307_RXD` was also moved inward to create more separation.
+6. The four tactile switch footprints now assign pad1 to the function signal and pad3 to GND; pads2/pad4 remain NC duplicate contacts, consistent with the recorded internal common-contact grouping. The four button functions and GPIOs are unchanged.
 
 These are proposed routing/layout changes, not proof of electrical performance or full-board clearance compliance.
 
 ## Local geometry review (not native DRC)
 
-Calculated from the proposal PCB coordinates:
-- J_LX_OUT pad 1 (+5V_SYS) to the nearest different-net track found nearby: approximately 1.805 mm copper-edge clearance to MIC_WS on F.Cu.
-- J_LX_OUT pad 2 (GND) to the nearby +5V_SYS B.Cu track: approximately 0.940 mm copper-edge clearance.
-- Pad copper remains inside the 90 x 60 mm board outline.
-- No other footprint pads were found within 5 mm center-to-center of either J_LX_OUT pad.
+Latest custom coordinate sweep on proposal PCB SHA `5dc0c54439017abd126ea090ea62129015938540`:
+- 12 footprints, 97 pads, 220 copper track segments, 17 vias.
+- Different-net same-layer track-to-track clearance checks: 0 findings below 0.20 mm.
+- Different-net via-to-track checks: 0 findings below 0.20 mm.
+- Different-net track-to-pad checks: 0 findings below 0.20 mm.
+- Different-net via-to-pad checks: 0 findings below 0.20 mm.
+- Different-net via-to-via checks: 0 findings below 0.20 mm.
+- A static connectivity graph found every non-GND net in one connected component. GND was excluded because its zone is still unfilled.
+- J_LX_OUT pad 1 (+5V_SYS) / pad 2 (GND) remain inside the board outline; the local connector clearances previously measured were approximately 1.805 mm and 0.940 mm respectively.
 
-These are local geometric calculations only. They do not replace KiCad native DRC.
+The sweep is a custom geometric/static check. It does not fill zones, evaluate all KiCad object/rule types, or replace KiCad's native DRC. The 0.20 mm drilled vias and 0.15 mm local tracks also need confirmation against the selected PCB manufacturer's capabilities.
 
 ## Confirmed four-button plan
 
 - Existing ESP32 BOOT and RST functions remain separate and unchanged.
 - Added buttons: volume up, volume down, text scroll up, and text scroll down.
 - Current mapping: VOL_UP=GPIO13, VOL_DOWN=GPIO14, TEXT_UP=GPIO38, TEXT_DOWN=GPIO39.
-- Current netlist mapping: SW1=TEXT_UP, SW2=TEXT_DOWN, SW3=VOL_UP, SW4=VOL_DOWN. Each switch signal is assigned to pads 1/2 and GND to pads 3/4.
+- Current netlist mapping: SW1=TEXT_UP, SW2=TEXT_DOWN, SW3=VOL_UP, SW4=VOL_DOWN. PCB pad1 carries the signal and pad3 carries GND; pads2 and 4 are NC because they duplicate the same-side internally common switch contacts.
 - An earlier breadboard reference image shows an older optional-key mapping. The final user-confirmed mapping above and the current netlist take precedence over that historical prototype image.
-- Physical switch lead diameter and internal contact orientation remain provisional until the switch footprint is matched to the actual component.
+- Physical switch lead diameter and internal contact orientation remain provisional until the actual switch is checked for the assumed same-side common pin pairs.
 
 ## Remaining release blockers
 
@@ -58,4 +65,4 @@ These are local geometric calculations only. They do not replace KiCad native DR
 
 ## Status
 
-Keep this PCB as a proposal only. It is not approved for fabrication. Preserve the `main` baseline until electrical, mechanical, and native DRC checks are complete.
+Keep this PCB as a proposal only. It is not approved for fabrication. The proposal's custom static geometry and non-GND connectivity checks are clear, but KiCad native DRC has not been run and GND zone is unfilled. Preserve the `main` baseline until electrical, mechanical, and native DRC checks are complete.
