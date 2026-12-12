@@ -62,6 +62,17 @@ Photo references: `esp32/3604a271bf8189bceaa29d38292e8980.jpg`, `esp32/97ec72021
 - Flagged the INMP441 physical six-terminal orientation for an explicit pad-to-label check.
 - No unverified mechanical holes or electrical remappings were added to the PCB.
 
+## Additional local copper-clearance sweep
+
+A small coordinate-based sweep was run on the proposal PCB using the project Default netclass clearance of 0.20 mm. It checked same-layer track-to-track spacing and via-to-track spacing only; it did not evaluate footprint pads, zones, keepouts, thermal reliefs, or all KiCad rules.
+
+- 217 track segments and 17 vias were parsed.
+- No different-net track-to-track pairs were found below 0.20 mm in the two copper layers.
+- Four distinct via-to-track congestion locations remain with approximately 0.075 mm copper-edge clearance (0.50 mm centerline distance, 0.60 mm via, 0.25 mm track): AMP_LRC via near KEY_VOL_UP; MIC_SD via near MIC_SCK/MIC_WS; MIC_SCK via near MIC_WS; and LCD_CS via near LCD_DC.
+- Compared with the main baseline, the proposal's revised text-button routes remove two more severe old via-to-track overlaps: KEY_TEXT_UP via at (29,3.5) against ML307_TXD, and KEY_TEXT_UP via at (88,39) against KEY_TEXT_DOWN. Those old overlaps are not present in the proposal sweep.
+
+The 0.075 mm locations remain below the nominal 0.20 mm clearance and must be rerouted before release. This custom sweep is diagnostic only and is not a substitute for KiCad native DRC.
+
 ## Release status
 
 The proposal remains NOT FOR FABRICATION. KiCad native DRC/ERC, actual GND zone refill, native schematic, exact TFT mounting-hole coordinates, final INMP441 and amplifier assembly orientation, power/transient validation, and Gerber/Excellon generation remain open.
