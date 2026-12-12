@@ -1,0 +1,37 @@
+==============================================================================
+DRC-EQUIVALENT CHECK  XiaoZhi_RevA5_1_AMP3V3.kicad_pcb  (Rev A.6)
+Generated: 2026-12-12 21:32:23
+Rules: project netclasses Default(clr0.2/w0.25) PWR5V(clr0.25/w1.2) PWR3V3(clr0.25/w0.8)
+==============================================================================
+
+--- STRUCTURE ---
+  Footprints  12
+  Pads        97
+  Segments    219
+  Vias        17
+  Zones       1
+  Nets        23
+
+--- VIOLATIONS ---
+  [X] TRACK_WIDTH  +3V3_DEV  layer=F.Cu  w=0.25mm  required>= 0.8 mm  seg=(30,17.3)->(26,8.5)
+  [X] TRACK_WIDTH  +3V3_DEV  layer=F.Cu  w=0.25mm  required>= 0.8 mm  seg=(26,8.5)->(26,10.7)
+  [X] TRACK_WIDTH  +3V3_DEV  layer=F.Cu  w=0.25mm  required>= 0.8 mm  seg=(26,10.7)->(26.8,10.7)
+  [X] TRACK_WIDTH  +3V3_DEV  layer=F.Cu  w=0.25mm  required>= 0.8 mm  seg=(20,25)->(15.46,29)
+  [X] TRACK_WIDTH  4G_EN  layer=B.Cu  w=0.15mm  required>= 0.25 mm  seg=(2.75,7.69)->(0.35,7.69)
+  [X] TRACK_WIDTH  4G_EN  layer=B.Cu  w=0.15mm  required>= 0.25 mm  seg=(0.35,7.69)->(0.35,25.8)
+  [X] TRACK_WIDTH  4G_EN  layer=B.Cu  w=0.15mm  required>= 0.25 mm  seg=(18,16.58)->(26.8,16.58)
+  [X] TRACK_PAD_CLEARANCE  MIC_WS vs +5V_SYS(J_LX_OUT.1)  layer=F.Cu  gap=0.163mm  required> 0.25 mm  track=(25.5,32.5)->(26.5,31.5)
+
+--- ROUTING COMPLETENESS (nets with pads but no copper) ---
+  PARTIAL (routed but pads missing copper):
+    - KEY_VOL_DOWN (pads=3, connected=2, MISSING=1)
+    - KEY_VOL_UP (pads=3, connected=2, MISSING=1)
+    - KEY_TEXT_DOWN (pads=3, connected=2, MISSING=1)
+    - KEY_TEXT_UP (pads=3, connected=2, MISSING=1)
+  UNROUTED (no copper at all):
+    - ESP_EN (pads=1, connected=0)
+    - GND (pads=20, connected=0)
+
+--- SUMMARY ---
+  total violations: 8   (track-width=7, via=0, clearance=1, other=0)
+  GND zone defined but NOT refilled -> return-current continuity unverified
