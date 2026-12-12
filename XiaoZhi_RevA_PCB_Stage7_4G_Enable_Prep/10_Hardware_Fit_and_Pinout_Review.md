@@ -29,8 +29,9 @@ Photo references: `esp32/0ea03582cfc270da40c80262a10df9fb.jpg`, `esp32/2d1c1cee5
 
 - The uploaded purple module is marked MAX98357A, 4–8 ohm / 3W and has a single 7-pin row at 2.54 mm pitch.
 - The component-side photo labels the row, from one photographed end to the other, as LRC, BCLK, DIN, GAIN, SD, VIN, GND.
-- The current PCB netlist maps J_AMP pads 1–7 as VIN, GND, SD, GAIN, DIN, BCLK, LRC. Therefore the physical module must be installed in the orientation that places its VIN/GND end at the matching PCB pad end; relative to the cited component-side photo, this is a 180-degree end-for-end orientation.
-- The current 1x7 footprint is placed at 0°. The footprint geometry and netlist numbering are retained, but the assembly direction must be made explicit in the assembly drawing before fabrication.
+- The current PCB netlist maps J_AMP pads 1–7 as VIN, GND, SD, GAIN, DIN, BCLK, LRC. The footprint is placed at 0° with pad 1 at the left end, so its left-to-right net order is VIN, GND, SD, GAIN, DIN, BCLK, LRC.
+- Reversing the photographed module order gives GND, VIN, SD, GAIN, DIN, BCLK, LRC. The first two pads are still swapped relative to the current footprint/netlist. Therefore a simple 180-degree rotation is not sufficient to prove a match.
+- Keep J_AMP orientation and net numbering unchanged for now. The connector pad 1/pad 2 physical mapping must be reconciled against a clear module-side pin-number drawing or verified continuity before the PCB footprint is frozen.
 
 Photo references: `esp32/4eeb232d975972d44cb6237115200245.jpg`, `esp32/e41a5818761b54e05ad3d2e2fc3b53cf.jpg`.
 
