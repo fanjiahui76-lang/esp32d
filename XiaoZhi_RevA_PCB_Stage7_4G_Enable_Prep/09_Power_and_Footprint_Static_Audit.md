@@ -24,6 +24,18 @@ The earlier text conflict in `07_LX-LBCE1_Preliminary_Footprint_Notes.md` has be
 
 This resolves the **pad identity/documentation conflict**. It does not freeze the estimated pad-center coordinates, copper diameters, drill sizes, or module keep-outs. The four-terminal module footprint is still separate and is not placed in the reviewed main PCB. J_LX_OUT remains only the main-board two-wire +5V/GND connection.
 
+## Review of the uploaded DRC-equivalent report
+
+The repository-root file `DRC_Report_Stage7.txt` reports eight findings for `XiaoZhi_RevA5_1_AMP3V3.kicad_pcb` (Rev A.6), including a 0.163 mm MIC_WS-to-J_LX_OUT pad 1 clearance at the former connector location. That report describes itself as a DRC-equivalent script check, not KiCad's native DRC.
+
+The connector in the proposal is moved from X=27.0 mm to X=32.0 mm. A fresh local geometry calculation against the current proposal PCB gives:
+- J_LX_OUT pad 1 (+5V_SYS) to the nearest different-net copper track: approximately 1.805 mm copper-edge clearance (MIC_WS, F.Cu).
+- J_LX_OUT pad 2 (GND) to the nearest different-net copper track: approximately 0.940 mm copper-edge clearance (+5V_SYS, B.Cu).
+
+Therefore, the specific 0.163 mm clearance finding at the old X=27.0 mm connector position is not reproduced at the moved proposal position by this local check. This is not a full-board DRC and does not prove every clearance is compliant.
+
+The seven TRACK_WIDTH findings in the uploaded report are based on its stated netclass widths (PWR3V3 0.8 mm and default 0.25 mm). The currently fetched `.kicad_pro` contains only the Default netclass (0.25 mm track width, 0.2 mm clearance) and no PWR3V3/PWR5V netclass assignments. Consequently, those width findings need to be checked against the intended electrical design rules and actual load current; they should not be treated as confirmed native KiCad DRC errors merely from this script report.
+
 ## Still not verified
 
 - KiCad native DRC/ERC; no pass claim is made.
