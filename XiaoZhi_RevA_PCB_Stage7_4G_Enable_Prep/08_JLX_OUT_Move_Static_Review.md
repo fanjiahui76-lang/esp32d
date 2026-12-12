@@ -65,4 +65,6 @@ The sweep is a custom geometric/static check. It does not fill zones, evaluate a
 
 ## Status
 
+Subsequent candidate cleanup has been applied after the last archived DRC: LCD_MOSI was moved to a lower B.Cu corridor with a direct approach into J3 pad 17; MIC_SCK and MIC_WS routes were separated around the MIC_SD transition; and the LCD_CS B.Cu-to-F.Cu transition was moved left of the LCD_DC local route. These newer edits require a fresh native KiCad DRC and are not yet validated.
+
 Keep this PCB as a proposal only. It is not approved for fabrication. The proposal's custom static geometry and non-GND connectivity checks are clear, but KiCad native DRC has not been run and GND zone is unfilled. Preserve the `main` baseline until electrical, mechanical, and native DRC checks are complete.
