@@ -1,5 +1,5 @@
 (footprint "LX-LBCE1_26x19_PRELIM" (version 20241229) (generator "pcbnew") (layer "F.Cu")
-  (descr "PRELIMINARY mechanical footprint 26x19mm. USB-C at -Y. Pad1=5V+, pad2=5V-, pad3=B+, pad4=B+; terminal labels photo-backed; hole centers/drills estimated; do not fabricate.")
+  (descr "PRELIMINARY mechanical footprint 26x19mm. USB-C at -Y. Pad1=5V+, pad2=5V-, pad3=B+, pad4=B-; terminal labels photo-backed; hole centers/drills estimated; do not fabricate.")
   (tags "LX-LBCE1 charger boost 26x19 preliminary")
   (attr through_hole)
   (property "Reference" "J_PWR" (at 0.000 -12.200 0) (layer "F.SilkS") (effects (font (size 1.0 1.0) (thickness 0.15))))
