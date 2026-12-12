@@ -51,16 +51,16 @@ J_LCD,5,SDA/MOSI,LCD_MOSI,GMT020-02-8P,SPI TFT; not OLED
 J_LCD,6,SCL/SCLK,LCD_SCLK,GMT020-02-8P,SPI TFT; not OLED
 J_LCD,7,VCC,+3V3_DEV,GMT020-02-8P,SPI TFT; not OLED
 J_LCD,8,GND,GND,GMT020-02-8P,SPI TFT; not OLED
-J_MIC,1,VDD,+3V3_DEV,INMP441,2x3; 8.00mm row spacing; 2.54mm pitch within each row
-J_MIC,2,GND,GND,INMP441,2x3; 8.00mm row spacing; 2.54mm pitch within each row
-J_MIC,3,SD,MIC_SD,INMP441,2x3; 8.00mm row spacing; 2.54mm pitch within each row
-J_MIC,4,SCK,MIC_SCK,INMP441,2x3; 8.00mm row spacing; 2.54mm pitch within each row
-J_MIC,5,WS,MIC_WS,INMP441,2x3; 8.00mm row spacing; 2.54mm pitch within each row
-J_MIC,6,L/R,GND,INMP441,2x3; 8.00mm row spacing; 2.54mm pitch within each row
-J_AMP,1,VIN,+3V3_DEV,MAX98357A,Rev A.5.1: VIN and SD tied to ESP32 3V3 rail per user-supplied wiring guide
-J_AMP,2,GND,GND,MAX98357A,Common ground
-J_AMP,3,SD,+3V3_DEV,MAX98357A,Rev A.5.1: VIN and SD tied to ESP32 3V3 rail per user-supplied wiring guide
-J_AMP,4,GAIN,GND,MAX98357A,Rev A.5.1: GAIN tied to GND per user-supplied wiring guide
+J_MIC,1,GND,GND,INMP441,Module installed 90deg clockwise from labelled-side photo; physical GND pad
+J_MIC,2,VDD,+3V3_DEV,INMP441,Module installed 90deg clockwise from labelled-side photo; physical VDD pad
+J_MIC,3,SD,MIC_SD,INMP441,Physical SD pad
+J_MIC,4,L/R,GND,INMP441,L/R channel strap to GND for mono input
+J_MIC,5,WS,MIC_WS,INMP441,Physical WS pad
+J_MIC,6,SCK,MIC_SCK,INMP441,Physical SCK pad
+J_AMP,1,GND,GND,MAX98357A,Module installed 180deg relative to labelled-side photo; physical GND pad
+J_AMP,2,VIN,+3V3_DEV,MAX98357A,Module installed 180deg relative to labelled-side photo; VIN pad
+J_AMP,3,SD,+3V3_DEV,MAX98357A,SD pad tied high to +3V3_DEV
+J_AMP,4,GAIN,GND,MAX98357A,GAIN strap to GND
 J_AMP,5,DIN,AMP_DIN,MAX98357A,Audio data/clock signal; GPIO mapping unchanged
 J_AMP,6,BCLK,AMP_BCLK,MAX98357A,Audio data/clock signal; GPIO mapping unchanged
 J_AMP,7,LRC,AMP_LRC,MAX98357A,Audio data/clock signal; GPIO mapping unchanged
