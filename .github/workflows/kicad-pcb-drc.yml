@@ -35,6 +35,7 @@ jobs:
           BOARD="$PROJECT_DIR/XiaoZhi_RevA5_1_AMP3V3_JLX_OUT_plus5mm_PROPOSAL.kicad_pcb"
           OUT="$RUNNER_TEMP/kicad-project-validation"
           mkdir -p "$OUT/gerbers" "$OUT/drill"
+          chmod -R a+rwX "$PROJECT_DIR" "$OUT"
           cp "$BOARD" "$OUT/source-before-fill.kicad_pcb"
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
           echo "BOARD=$BOARD" >> "$GITHUB_ENV"
