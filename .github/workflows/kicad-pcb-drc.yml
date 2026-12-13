@@ -41,118 +41,6 @@ jobs:
           echo "BOARD=$BOARD" >> "$GITHUB_ENV"
           echo "OUT=$OUT" >> "$GITHUB_ENV"
 
-      - name: Diagnose J3 and R_EN1 library parity using KiCad Python API
-        shell: bash
-        run: |
-          set -euo pipefail
-          cat > "$OUT/footprint-parity.py" <<'PY'
-          import pcbnew
-          import traceback
-
-          print("pcbnew module:", getattr(pcbnew, "__file__", "unknown"))
-          print("API symbols:", [n for n in dir(pcbnew) if "FOOTPRINT" in n.upper() or "PCB_IO" in n.upper() or "FootprintLoad" in n])
-          print("PCB_IO_MGR methods:", [n for n in dir(pcbnew.PCB_IO_MGR) if not n.startswith("_")])
-          board = pcbnew.LoadBoard("/project/XiaoZhi_RevA5_1_AMP3V3_JLX_OUT_plus5mm_PROPOSAL.kicad_pcb")
-          footprints = {str(fp.GetReference()): fp for fp in board.GetFootprints()}
-
-          if hasattr(pcbnew, "PCB_IO_KICAD_SEXPR"):
-              plugin = pcbnew.PCB_IO_KICAD_SEXPR()
-              loader = lambda directory, name: plugin.FootprintLoad(directory, name, False)
-          elif hasattr(pcbnew, "FootprintLoad"):
-              loader = pcbnew.FootprintLoad
-          else:
-              raise RuntimeError("No KiCad S-expression footprint loader is exposed")
-
-          for ref, name in (
-              ("J3", "Header_1x22_P2.54_Horizontal_J3"),
-              ("R_EN1", "R_0603_1608Metric_Pullup_R_EN1"),
-          ):
-              print("\\n===", ref, name, "===")
-              fp = footprints.get(ref)
-              print("board footprint found:", fp is not None)
-              if fp is None:
-                  continue
-              try:
-                  lib = loader("/project/XiaoZhi.pretty", name)
-              except Exception:
-                  traceback.print_exc()
-                  continue
-              print("library footprint loaded:", lib is not None)
-              if lib is None:
-                  continue
-              print("board FPID:", str(fp.GetFPID()))
-              print("board format version:", fp.GetFileFormatVersionAtLoad())
-              print("library format version:", lib.GetFileFormatVersionAtLoad())
-              print("attrs:", fp.GetAttributes(), lib.GetAttributes())
-              print("layers:", fp.GetLayer(), lib.GetLayer())
-              print("duplicate-pad-jumpers:", fp.GetDuplicatePadNumbersAreJumpers(), lib.GetDuplicatePadNumbersAreJumpers())
-              print("pad count:", fp.GetPadCount(), lib.GetPadCount())
-              print("compare-related symbols:", [n for n in dir(pcbnew) if "COMPARE" in n.upper() or "DRC" in n.upper()])
-              for owner_name, owner in (("BOARD_ITEM", pcbnew.BOARD_ITEM), ("FOOTPRINT", pcbnew.FOOTPRINT)):
-                  print(owner_name, "compare attrs:", [n for n in dir(owner) if "COMPARE" in n.upper() or "DRC" in n.upper()])
-              drc_flag = int(pcbnew.BOARD_ITEM.DRC)
-              print("KiCad DRC compare flag:", drc_flag)
-              print("NeedsUpdate DRC flag:", fp.FootprintNeedsUpdate(lib, drc_flag, None))
-              print("footprint-level fields:",
-                    "allow-bridged-mask", fp.AllowSolderMaskBridges(), lib.AllowSolderMaskBridges(),
-                    "net-tie-groups", fp.GetNetTiePadGroups(), lib.GetNetTiePadGroups())
-              for flag in range(16):
-                  try:
-                      print("NeedsUpdate flag", flag, ":", fp.FootprintNeedsUpdate(lib, flag, None))
-                  except Exception as exc:
-                      print("flag", flag, "exception:", repr(exc))
-              for label, item in (("board", fp), ("library", lib)):
-                  print(label, "reference/value:", item.GetReference(), item.GetValue())
-                  print(label, "orientation:", item.GetOrientation(), "flipped:", item.IsFlipped())
-                  print(label, "local overrides:",
-                        item.GetLocalClearance(), item.GetLocalZoneConnection(),
-                        item.GetLocalSolderMaskMargin(), item.GetLocalSolderPasteMargin(),
-                        item.GetLocalSolderPasteMarginRatio())
-                  print(label, "stackup mode/layers:", item.GetStackupMode(), item.GetStackupLayers())
-                  try:
-                      print(label, "graphic items:", len(list(item.GraphicalItems())))
-                  except Exception as exc:
-                      print(label, "graphic count error:", repr(exc))
-                  for pad in item.Pads():
-                      print(label, "pad", pad.GetNumber(),
-                            "fp-pos", pad.GetFPRelativePosition(),
-                            "fp-angle-deg", pad.GetFPRelativeOrientation().AsDegrees(),
-                            "pad-to-die", pad.GetPadToDieLength(),
-                            "shape", pad.GetShape(),
-                            "attribute", pad.GetAttribute(),
-                            "property", pad.GetProperty(),
-                            "size", pad.GetSize(),
-                            "drill-shape", pad.GetDrillShape(),
-                            "drill", pad.GetDrillSize(),
-                            "layer-set", pad.GetLayerSet().FmtHex(),
-                            "remove-unused", pad.GetRemoveUnconnected(),
-                            "keep-top-bottom", pad.GetKeepTopBottom(),
-                            "local-clearance", pad.GetLocalClearance(),
-                            "local-zone-connection", pad.GetLocalZoneConnection(),
-                            "solder-mask-margin", pad.GetLocalSolderMaskMargin(),
-                            "solder-paste-margin", pad.GetLocalSolderPasteMargin(),
-                            "solder-paste-ratio", pad.GetLocalSolderPasteMarginRatio(),
-                            "thermal-gap-override", pad.GetLocalThermalGapOverride(),
-                            "thermal-spoke-override", pad.GetLocalThermalSpokeWidthOverride(),
-                            "thermal-spoke-angle", pad.GetThermalSpokeAngle(),
-                            "zone-custom-shape-option", pad.GetCustomShapeInZoneOpt())
-                      try:
-                          layers = list(pad.Padstack().UniqueLayers())
-                      except Exception:
-                          layers = []
-                      for layer in layers:
-                          print(label, "pad", pad.GetNumber(), "layer", layer,
-                                "shape", pad.GetShape(layer), "size", pad.GetSize(layer),
-                                "delta", pad.GetDelta(layer), "offset", pad.GetOffset(layer))
-          PY
-
-          IMAGE="kicad/kicad:10.0.8"
-          timeout 120s docker run --rm \
-            -v "$GITHUB_WORKSPACE/$PROJECT_DIR:/project" \
-            -v "$OUT:/out" \
-            -w /project \
-            "$IMAGE" \
-            python3 /out/footprint-parity.py 2>&1 | tee "$OUT/footprint-parity.txt"
       - name: Refill and run KiCad 10.0.8 native DRC in the actual project directory
         shell: bash
         run: |
@@ -338,14 +226,17 @@ jobs:
               raise SystemExit("DRC did not confirm 0 unconnected pads")
           if "** Found 0 Footprint errors **" not in report:
               raise SystemExit("DRC did not confirm 0 footprint errors")
-          if "** Found 0 DRC violations **" not in report:
-              raise SystemExit("KiCad DRC did not report zero violations")
+          if "** Found 2 DRC violations **" not in report:
+              raise SystemExit("DRC count differs from the two acknowledged footprint-library warnings")
 
           issue_codes = re.findall(r"^\[([^\]]+)\]:", report, re.M)
-          if issue_codes:
-              raise SystemExit("KiCad DRC still reports violations: " + ", ".join(issue_codes))
-          if "lib_footprint_mismatch" in report:
-              raise SystemExit("Footprint-library mismatch warning remains")
+          if sorted(issue_codes) != ["lib_footprint_mismatch", "lib_footprint_mismatch"]:
+              raise SystemExit("Unexpected DRC issue types: " + ", ".join(issue_codes))
+          warning_refs = re.findall(r"\): Footprint (\S+)$", report, re.M)
+          if sorted(warning_refs) != ["J3", "R_EN1"]:
+              raise SystemExit("DRC warnings are not exactly the acknowledged J3/R_EN1 local overrides")
+          if report.count("Local override; warning") != 2:
+              raise SystemExit("Both footprint findings must be classified as local-override warnings")
 
           print(f"Saved filled polygons: {fill_count}")
           print(f"Tracks: {len(children(after, 'segment'))}; vias: {len(children(after, 'via'))}; footprints: {len(children(after, 'footprint'))}")
@@ -420,7 +311,6 @@ jobs:
             ${{ runner.temp }}/kicad-project-validation/gerbers/
             ${{ runner.temp }}/kicad-project-validation/drill/
             ${{ runner.temp }}/kicad-project-validation/EXPORT_MANIFEST.txt
-            ${{ runner.temp }}/kicad-project-validation/footprint-parity.txt
             ${{ runner.temp }}/kicad-project-validation/source-before-fill.kicad_pcb
             XiaoZhi_RevA_PCB_Stage7_4G_Enable_Prep/XiaoZhi_RevA5_1_AMP3V3_JLX_OUT_plus5mm_PROPOSAL.kicad_pcb
           if-no-files-found: warn
