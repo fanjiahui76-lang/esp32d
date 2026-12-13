@@ -19,3 +19,11 @@ KiCad 10.0.8 reports two warning-level `lib_footprint_mismatch` items (J3 and R_
 ## Remaining validation
 
 TFT mounting-hole fit, ML307R carrier fit, button lead geometry, LX-LBCE1 terminal fit, supply-current/thermal margins, and native schematic/ERC remain open for assembly and system validation. This FAB-READY designation is for the prototype PCB manufacturing data package, not final system qualification.
+
+## Final manufacturing data
+
+- Exact source snapshot: `1b0932789bd81e82f7a0696ea17799030b105693`.
+- Gerber/Excellon workflow: https://github.com/fanjiahui76-lang/esp32d/actions/runs/49056403653
+- Final artifact: https://github.com/fanjiahui76-lang/esp32d/actions/runs/49056403653/artifacts/16652051011
+- Output: 9 Gerber layers, Gerber Job, PTH/NPTH Excellon files, drill maps and report; 113 plated holes, 0 NPTH holes.
+- DRC exception report: https://github.com/fanjiahui76-lang/esp32d/actions/runs/49056424706 — exactly two accepted library warnings (J3 and R_EN1), 0 unconnected pads, 0 footprint errors.

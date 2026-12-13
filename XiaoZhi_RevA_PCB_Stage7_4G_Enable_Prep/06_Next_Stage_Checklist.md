@@ -29,3 +29,11 @@
 - R_EN1 / R_0603_1608Metric_Pullup_R_EN1：`lib_footprint_mismatch`，`Local override; warning`，接受。
 - KiCad DRC 同时报告 0 个未连接焊盘和 0 个 footprint errors。
 - 不屏蔽两条警告，不把 warning-level library mismatch 描述成 0 violations。
+
+## 最终制造包
+
+- Gerber/Excellon run: <https://github.com/fanjiahui76-lang/esp32d/actions/runs/49056403653>
+- Artifact: <https://github.com/fanjiahui76-lang/esp32d/actions/runs/49056403653/artifacts/16652051011>
+- 源板提交固定为 `1b0932789bd81e82f7a0696ea17799030b105693`；9 个 Gerber 图层、Gerber Job、PTH/NPTH Excellon、两份 drill map、drill report、源 PCB 与 SHA-256 清单均已上传。
+- Drill report：113 plated holes，0 NPTH holes。
+- DRC run: <https://github.com/fanjiahui76-lang/esp32d/actions/runs/49056424706>；结果为两条已接受 warning-level library mismatch（J3、R_EN1）、0 unconnected pads、0 footprint errors。

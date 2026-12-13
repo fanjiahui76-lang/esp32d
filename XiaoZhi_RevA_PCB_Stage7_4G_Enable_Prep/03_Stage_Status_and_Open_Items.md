@@ -34,7 +34,7 @@ J3 与 R_EN1 的板内焊盘、走线与网络已核对。两条警告仅作为�
 
 本次最终导出固定使用提交 `1b0932789bd81e82f7a0696ea17799030b105693` 的 PCB，不从后续诊断实验版本导出。
 
-导出层包括 F.Cu、B.Cu、F/B.Paste、F/B.Mask、F/B.Silkscreen、Edge.Cuts，以及 Excellon 钻孔文件和钻孔报告。最终运行编号与 artifact 链接在导出成功后补入本节。
+导出层包括 F.Cu、B.Cu、F/B.Paste、F/B.Mask、F/B.Silkscreen、Edge.Cuts，以及 Excellon 钻孔文件和钻孔报告。最终运行编号、artifact 链接和文件清单见下方最终导出记录。
 
 ## 装配/通电阶段仍需完成的检查
 
@@ -47,3 +47,21 @@ J3 与 R_EN1 的板内焊盘、走线与网络已核对。两条警告仅作为�
 - 当前工程没有原生 KiCad `.kicad_sch`；ERC 尚未执行。
 
 这些事项需要在原型板装配、上电和系统验收前逐项关闭。当前 FAB-READY 状态只表示本次 PCB 制造数据包具备原型打样交付条件。
+
+## 最终 Gerber / Excellon artifact（已验证）
+
+- 固定源板提交：`1b0932789bd81e82f7a0696ea17799030b105693`
+- 固定源板 blob：`6ddd52301be5adc9381cd1a22b1b0adba8a4f045`
+- KiCad 10.0.8 导出 workflow：<https://github.com/fanjiahui76-lang/esp32d/actions/runs/49056403653>
+- 最终 artifact（`XiaoZhi-RevA6-FAB-READY-1b09327`）：<https://github.com/fanjiahui76-lang/esp32d/actions/runs/49056403653/artifacts/16652051011>
+- 下载包：10 个 Gerber 文件（9 个实际图层 + 1 个 Gerber Job）、5 个钻孔相关文件（PTH、NPTH、两份 drill map、drill report），另含源 PCB、manifest 和 SHA-256 清单。
+- 图层：F.Cu、B.Cu、F/B.Paste、F/B.Mask、F/B.Silkscreen、Edge.Cuts。
+- Drill report：113 plated holes，0 NPTH holes。
+- SHA-256 清单随 artifact 一起提供；artifact 压缩包已从 GitHub 下载并检查文件清单与 manifest。
+
+## 最终 DRC 验证（KiCad 10.0.8）
+
+- DRC workflow：<https://github.com/fanjiahui76-lang/esp32d/actions/runs/49056424706>
+- DRC artifact：<https://github.com/fanjiahui76-lang/esp32d/actions/runs/49056424706/artifacts/16651379067>
+- 结果：2 条 warning-level `lib_footprint_mismatch`，分别为 J3 和 R_EN1，均为 `Local override; warning`；0 个未连接焊盘；0 个 footprint errors。
+- CI 已将这两项明确记录的库覆盖警告作为接受项，不抑制 DRC 规则、不把它们冒充为 0 violations。
