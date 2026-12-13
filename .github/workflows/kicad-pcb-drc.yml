@@ -45,68 +45,85 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          IMAGE="kicad/kicad:10.0.8"
-          docker run --rm \
-            -v "$GITHUB_WORKSPACE/$PROJECT_DIR:/project" \
-            -v "$OUT:/out" \
-            -w /project \
-            "$IMAGE" \
-            sh -lc 'python3 - <<'"'"'PY'"'"' | tee /out/footprint-parity.txt
+          cat > "$OUT/footprint-parity.py" <<'PY'
           import pcbnew
-          import os
-          print("KiCad pcbnew module:", getattr(pcbnew, "__file__", "unknown"))
-          print("Available reporter types:", [n for n in dir(pcbnew) if "REPORTER" in n.upper() or "ANNOTATION" in n.upper()])
+          import traceback
+
+          print("pcbnew module:", getattr(pcbnew, "__file__", "unknown"))
+          print("reporter classes:", [n for n in dir(pcbnew) if "REPORTER" in n.upper() or "ANNOTATION" in n.upper()])
+
           board_path = "/project/XiaoZhi_RevA5_1_AMP3V3_JLX_OUT_plus5mm_PROPOSAL.kicad_pcb"
           lib_dir = "/project/XiaoZhi.pretty"
           board = pcbnew.LoadBoard(board_path)
           footprints = {str(fp.GetReference()): fp for fp in board.GetFootprints()}
-          class CaptureReporter(pcbnew.REPORTER):
-              def __init__(self):
-                  pcbnew.REPORTER.__init__(self)
-                  self.messages = []
-              def Report(self, text, severity=pcbnew.RPT_SEVERITY_UNDEFINED):
-                  self.messages.append((int(severity), str(text)))
-                  return self
+          plugin = pcbnew.PCB_IO_MGR.PluginFind(pcbnew.IO_MGR.KICAD_SEXPR)
+
           for ref, name in (
               ("J3", "Header_1x22_P2.54_Horizontal_J3"),
               ("R_EN1", "R_0603_1608Metric_Pullup_R_EN1"),
           ):
+              print("\n===", ref, name, "===")
               fp = footprints.get(ref)
-              lib = pcbnew.FootprintLoad(lib_dir, name)
-              print("\\n=== ", ref, name, " ===")
               print("board footprint found:", fp is not None)
-              print("library footprint loaded:", lib is not None)
-              if fp is None or lib is None:
+              if fp is None:
                   continue
-              print("board FPID:", fp.GetFPID().Format())
-              print("board file format:", fp.GetFileFormatVersionAtLoad())
-              print("library file format:", lib.GetFileFormatVersionAtLoad())
-              print("board attrs:", fp.GetAttributes(), "library attrs:", lib.GetAttributes())
-              print("board layer:", fp.GetLayer(), "library layer:", lib.GetLayer())
-              print("board duplicate-pad-jumpers:", fp.GetDuplicatePadNumbersAreJumpers(), "library:", lib.GetDuplicatePadNumbersAreJumpers())
-              print("board pads:", fp.GetPadCount(), "library pads:", lib.GetPadCount())
-              print("needs update without reporter:", fp.FootprintNeedsUpdate(lib, 0))
               try:
-                  rep = CaptureReporter()
-                  mismatch = fp.FootprintNeedsUpdate(lib, 0, rep)
-                  print("needs update with reporter:", mismatch)
-                  for severity, message in rep.messages:
-                      print("PARITY:", severity, message)
-              except Exception as exc:
-                  print("REPORTER ERROR:", repr(exc))
-                  for class_name in ("API_ANNOTATION_REPORTER", "STDOUT_REPORTER", "WX_STRING_REPORTER"):
-                      cls = getattr(pcbnew, class_name, None)
-                      if cls is None:
-                          continue
-                      try:
-                          reporter = cls()
-                          mismatch = fp.FootprintNeedsUpdate(lib, 0, reporter)
-                          print("REPORTER CLASS:", class_name, "needs update:", mismatch)
-                          if hasattr(reporter, "GetMessages"):
-                              print("MESSAGES:", reporter.GetMessages())
-                      except Exception as inner:
-                          print("REPORTER CLASS ERROR:", class_name, repr(inner))
-          PY'
+                  lib = plugin.FootprintLoad(lib_dir, name, False)
+              except Exception:
+                  traceback.print_exc()
+                  continue
+              print("library footprint loaded:", lib is not None)
+              if lib is None:
+                  continue
+              print("board FPID:", str(fp.GetFPID()))
+              print("board format version:", fp.GetFileFormatVersionAtLoad())
+              print("library format version:", lib.GetFileFormatVersionAtLoad())
+              print("attrs:", fp.GetAttributes(), lib.GetAttributes())
+              print("layers:", fp.GetLayer(), lib.GetLayer())
+              print("duplicate-pad-jumpers:", fp.GetDuplicatePadNumbersAreJumpers(), lib.GetDuplicatePadNumbersAreJumpers())
+              print("pad count:", fp.GetPadCount(), lib.GetPadCount())
+              print("NeedsUpdate:", fp.FootprintNeedsUpdate(lib, 0, None))
+
+              reporter = None
+              for reporter_name in ("API_ANNOTATION_REPORTER", "WX_STRING_REPORTER", "STDOUT_REPORTER"):
+                  cls = getattr(pcbnew, reporter_name, None)
+                  if cls is None:
+                      continue
+                  try:
+                      reporter = cls()
+                      print("reporter selected:", reporter_name)
+                      break
+                  except Exception as exc:
+                      print("reporter ctor failed:", reporter_name, repr(exc))
+
+              if reporter is not None:
+                  try:
+                      print("NeedsUpdate+reporter:", fp.FootprintNeedsUpdate(lib, 0, reporter))
+                      if hasattr(reporter, "GetMessages"):
+                          print("Reporter messages:", reporter.GetMessages())
+                      elif hasattr(reporter, "HasMessage"):
+                          print("Reporter has messages:", reporter.HasMessage())
+                  except Exception:
+                      traceback.print_exc()
+
+              for label, item in (("board", fp), ("library", lib)):
+                  print(label, "reference/value:", item.GetReference(), item.GetValue())
+                  for pad in item.Pads():
+                      print(label, "pad", pad.GetNumber(),
+                            "shape", pad.GetShape(),
+                            "type", pad.GetAttribute(),
+                            "size", pad.GetSize(),
+                            "drill", pad.GetDrillSize(),
+                            "layers", pad.GetLayerSet().FmtHex())
+          PY
+
+          IMAGE="kicad/kicad:10.0.8"
+          timeout 120s docker run --rm \
+            -v "$GITHUB_WORKSPACE/$PROJECT_DIR:/project" \
+            -v "$OUT:/out" \
+            -w /project \
+            "$IMAGE" \
+            python3 /out/footprint-parity.py 2>&1 | tee "$OUT/footprint-parity.txt"
       - name: Refill and run KiCad 10.0.8 native DRC in the actual project directory
         shell: bash
         run: |
@@ -374,6 +391,7 @@ jobs:
             ${{ runner.temp }}/kicad-project-validation/gerbers/
             ${{ runner.temp }}/kicad-project-validation/drill/
             ${{ runner.temp }}/kicad-project-validation/EXPORT_MANIFEST.txt
+            ${{ runner.temp }}/kicad-project-validation/footprint-parity.txt
             ${{ runner.temp }}/kicad-project-validation/footprint-parity.txt
             ${{ runner.temp }}/kicad-project-validation/source-before-fill.kicad_pcb
             XiaoZhi_RevA_PCB_Stage7_4G_Enable_Prep/XiaoZhi_RevA5_1_AMP3V3_JLX_OUT_plus5mm_PROPOSAL.kicad_pcb
