@@ -192,4 +192,5 @@
     (size 1.8 1.8)
     (drill 1)
     (layers "*.Cu" "*.Mask")
-    (remove_unused_layers no)))
+    (remove_unused_layers no))
+  (embedded_fonts no))

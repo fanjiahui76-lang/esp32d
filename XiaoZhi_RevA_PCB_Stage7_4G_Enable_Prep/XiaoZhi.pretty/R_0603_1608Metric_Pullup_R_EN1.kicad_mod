@@ -58,4 +58,5 @@
     (at 0.8 0 90)
     (size 0.9 0.9)
     (layers "F.Cu" "F.Mask" "F.Paste")
-    (roundrect_rratio 0.15)))
+    (roundrect_rratio 0.15))
+  (embedded_fonts no))
