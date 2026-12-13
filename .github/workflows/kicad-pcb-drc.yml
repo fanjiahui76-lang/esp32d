@@ -1,0 +1,316 @@
+name: KiCad PCB DRC
+
+on:
+  push:
+    branches:
+      - proposal/jlx-out-plus5mm
+    paths:
+      - "XiaoZhi_RevA_PCB_Stage7_4G_Enable_Prep/**"
+      - ".github/workflows/kicad-pcb-drc.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "XiaoZhi_RevA_PCB_Stage7_4G_Enable_Prep/**"
+      - ".github/workflows/kicad-pcb-drc.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  pcb-drc:
+    name: Refill zones, validate in project context, save verified fill
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Prepare validation output and source snapshot
+        shell: bash
+        run: |
+          set -euo pipefail
+          PROJECT_DIR="XiaoZhi_RevA_PCB_Stage7_4G_Enable_Prep"
+          BOARD="$PROJECT_DIR/XiaoZhi_RevA5_1_AMP3V3_JLX_OUT_plus5mm_PROPOSAL.kicad_pcb"
+          OUT="$RUNNER_TEMP/kicad-project-validation"
+          mkdir -p "$OUT/gerbers" "$OUT/drill"
+          chmod -R a+rwX "$PROJECT_DIR" "$OUT"
+          cp "$BOARD" "$OUT/source-before-fill.kicad_pcb"
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          echo "BOARD=$BOARD" >> "$GITHUB_ENV"
+          echo "OUT=$OUT" >> "$GITHUB_ENV"
+
+      - name: Refill and run KiCad 10.0.8 native DRC in the actual project directory
+        shell: bash
+        run: |
+          set -euo pipefail
+          IMAGE="kicad/kicad:10.0.8"
+          docker pull "$IMAGE"
+          set +e
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE/$PROJECT_DIR:/project" \
+            -v "$OUT:/out" \
+            -w /project \
+            "$IMAGE" \
+            sh -lc 'kicad-cli version && kicad-cli pcb drc --refill-zones --save-board --format report --output /out/drc.rpt --severity-all --exit-code-violations /project/XiaoZhi_RevA5_1_AMP3V3_JLX_OUT_plus5mm_PROPOSAL.kicad_pcb' \
+            > "$OUT/kicad-drc.log" 2>&1
+          DRC_STATUS=$?
+          cat "$OUT/kicad-drc.log"
+          set -e
+          echo "$DRC_STATUS" > "$OUT/drc-exit-code.txt"
+
+          python3 - "$OUT/source-before-fill.kicad_pcb" "$BOARD" "$OUT/drc.rpt" <<'PY'
+          import collections, json, pathlib, re, sys
+          from decimal import Decimal
+
+          before_text = pathlib.Path(sys.argv[1]).read_text()
+          after_text = pathlib.Path(sys.argv[2]).read_text()
+          report = pathlib.Path(sys.argv[3]).read_text()
+
+          token_re = re.compile(r'"(?:\\.|[^"\\])*"|[()]|[^\s()]+')
+
+          def parse_sexp(source):
+              tokens = token_re.findall(source)
+              pos = 0
+              def one():
+                  nonlocal pos
+                  if pos >= len(tokens):
+                      raise SystemExit("Unexpected end of PCB S-expression")
+                  token = tokens[pos]
+                  pos += 1
+                  if token == "(":
+                      node = []
+                      while pos < len(tokens) and tokens[pos] != ")":
+                          node.append(one())
+                      if pos >= len(tokens):
+                          raise SystemExit("Unclosed PCB S-expression")
+                      pos += 1
+                      return node
+                  if token == ")":
+                      raise SystemExit("Unexpected closing parenthesis in PCB")
+                  return token
+              root = one()
+              if pos != len(tokens):
+                  raise SystemExit("Unexpected trailing tokens in PCB")
+              return root
+
+          def head(node):
+              return node[0] if isinstance(node, list) and node else None
+
+          def children(node, tag):
+              return [item for item in node if head(item) == tag]
+
+          def net_map(root):
+              return {item[1]: item[2] for item in children(root, "net")}
+
+          def number_or_token(value):
+              if (not isinstance(value, str) or value.startswith('"')
+                      or not re.fullmatch(r'[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?', value)):
+                  return value
+              return ("NUMBER", str(Decimal(value).normalize()))
+
+          def normalize(node, known_nets):
+              if not isinstance(node, list):
+                  return number_or_token(node)
+              tag = head(node)
+              if tag == "filled_polygon":
+                  return None
+
+              # The PCBIO parser drops per-footprint source metadata during board save.
+              if tag == "footprint":
+                  node = [node[0], node[1]] + [
+                      child for child in node[2:] if head(child) not in ("version", "generator")
+                  ]
+
+              # KiCad 10 changes some harmless serialization defaults.
+              if tag == "at" and len(node) == 3:
+                  node = node + ["0"]
+              if tag == "fill" and len(node) == 2 and node[1] == "none":
+                  node = ["fill", "no"]
+              if tag == "layers" and len(node) > 2:
+                  node = [node[0]] + sorted(node[1:])
+
+              # A drawn line is geometrically identical when its endpoints are reversed.
+              if tag in ("fp_line", "gr_line"):
+                  start_i = next((i for i, item in enumerate(node) if head(item) == "start"), None)
+                  end_i = next((i for i, item in enumerate(node) if head(item) == "end"), None)
+                  if start_i is not None and end_i is not None and repr(node[start_i]) > repr(node[end_i]):
+                      node[start_i], node[end_i] = node[end_i], node[start_i]
+
+              result = []
+              for item in node:
+                  item_tag = head(item)
+                  if item_tag in (
+                      "filled_polygon", "uuid", "net_name",
+                  ):
+                      continue
+                  # Ignore only newly serialized default/no-op fields, not enabled options.
+                  if item_tag in ("duplicate_pad_numbers_are_jumpers", "remove_unused_layers",
+                                  "capping", "filling", "legacy_teardrops"):
+                      if len(item) == 2 and item[1] == "no":
+                          continue
+                  if item_tag in ("covering", "plugging"):
+                      if len(item) >= 2 and all(
+                          isinstance(v, list) and len(v) == 2 and v[1] == "no"
+                          for v in item[1:]
+                      ):
+                          continue
+                  if item_tag == "island_removal_mode" and len(item) == 2 and item[1] == "0":
+                      continue
+                  if item_tag == "property" and len(item) > 2:
+                      if item[1] in ('"Datasheet"', '"Description"') and item[2] == '""':
+                          continue
+                  if item_tag == "net":
+                      # Old files use numeric net IDs; KiCad 10 writes the net name directly.
+                      if len(item) == 3:
+                          result.append(["net", item[2]])
+                      elif len(item) == 2:
+                          result.append(["net", known_nets.get(item[1], item[1])])
+                      continue
+                  normalized = normalize(item, known_nets)
+                  if normalized is not None:
+                      result.append(normalized)
+
+              # Footprint child ordering is not semantic; pad numbers and all pad geometry remain checked.
+              if tag == "footprint":
+                  result.sort(key=lambda value: json.dumps(value, sort_keys=True))
+              return result
+
+          before = parse_sexp(before_text)
+          after = parse_sexp(after_text)
+          before_nets = net_map(before)
+          after_nets = net_map(after)
+
+          # Compare every board object except version/project metadata that KiCad 10 rewrites.
+          metadata = {
+              "version", "generator", "generator_version", "general", "paper",
+              "layers", "setup", "net", "net_class", "embedded_fonts",
+          }
+          before_objects = [
+              normalize(item, before_nets) for item in before if head(item) not in metadata
+          ]
+          after_objects = [
+              normalize(item, after_nets) for item in after if head(item) not in metadata
+          ]
+          before_counts = collections.Counter(
+              json.dumps(item, sort_keys=True) for item in before_objects
+          )
+          after_counts = collections.Counter(
+              json.dumps(item, sort_keys=True) for item in after_objects
+          )
+          if before_counts != after_counts:
+              raise SystemExit("PCB geometry/electrical objects changed beyond zone-fill polygons")
+
+          def layer_signature(root):
+              layer_block = next((item for item in root if head(item) == "layers"), None)
+              if layer_block is None:
+                  raise SystemExit("PCB layer table is missing")
+              return sorted((item[1], item[2]) for item in layer_block[1:])
+
+          if layer_signature(before) != layer_signature(after):
+              raise SystemExit("PCB layer names/types changed during KiCad save")
+
+          def count_fill_polygons(node):
+              if not isinstance(node, list):
+                  return 0
+              return (1 if head(node) == "filled_polygon" else 0) + sum(
+                  count_fill_polygons(item) for item in node
+              )
+
+          fill_count = count_fill_polygons(after)
+          if fill_count < 1:
+              raise SystemExit("KiCad did not save any filled zone polygons")
+
+          if "** Found 0 unconnected pads **" not in report:
+              raise SystemExit("DRC did not confirm 0 unconnected pads")
+          if "** Found 0 Footprint errors **" not in report:
+              raise SystemExit("DRC did not confirm 0 footprint errors")
+          if "** Found 2 DRC violations **" not in report:
+              raise SystemExit("DRC count differs from the two acknowledged footprint-library warnings")
+
+          issue_codes = re.findall(r"^\[([^\]]+)\]:", report, re.M)
+          if sorted(issue_codes) != ["lib_footprint_mismatch", "lib_footprint_mismatch"]:
+              raise SystemExit("Unexpected DRC issue types: " + ", ".join(issue_codes))
+          warning_refs = re.findall(r"\): Footprint (\S+)$", report, re.M)
+          if sorted(warning_refs) != ["J3", "R_EN1"]:
+              raise SystemExit("DRC warnings are not exactly the acknowledged J3/R_EN1 local overrides")
+          if report.count("Local override; warning") != 2:
+              raise SystemExit("Both footprint findings must be classified as local-override warnings")
+
+          print(f"Saved filled polygons: {fill_count}")
+          print(f"Tracks: {len(children(after, 'segment'))}; vias: {len(children(after, 'via'))}; footprints: {len(children(after, 'footprint'))}")
+          print(f"Preserved nets: {len(before_nets)}; preserved layers: {len(layer_signature(after))}")
+          print("All PCB geometry, footprint pads, net assignments and board objects are unchanged outside zone fill.")
+          print("KiCad DRC: 0 unconnected pads, 0 footprint errors; only the two documented J3/R_EN1 library warnings remain.")
+          PY
+
+      - name: Commit only the verified zone-fill polygons to the proposal branch
+        if: github.event_name == 'push'
+        shell: bash
+        run: |
+          set -euo pipefail
+          git diff --check
+          CHANGED=$(git diff --name-only)
+          if [ -z "$CHANGED" ]; then
+            echo "No source-board changes to commit; zone fill was already saved."
+            exit 0
+          fi
+          if [ "$CHANGED" != "$BOARD" ]; then
+            echo "Unexpected modified paths; refusing commit:"
+            printf '%s\n' "$CHANGED"
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- "$BOARD"
+          git commit -m "Save verified GND zone fill to proposal PCB"
+          git push origin "HEAD:$GITHUB_REF_NAME"
+
+      - name: Export Gerber and Excellon from the saved project board
+        shell: bash
+        run: |
+          set -euo pipefail
+          IMAGE="kicad/kicad:10.0.8"
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE/$PROJECT_DIR:/project" \
+            -v "$OUT:/out" \
+            -w /project \
+            "$IMAGE" \
+            sh -lc 'kicad-cli pcb export gerbers --output /out/gerbers --layers F.Cu,B.Cu,F.Paste,B.Paste,F.SilkS,B.SilkS,F.Mask,B.Mask,Edge.Cuts --subtract-soldermask --check-zones /project/XiaoZhi_RevA5_1_AMP3V3_JLX_OUT_plus5mm_PROPOSAL.kicad_pcb && kicad-cli pcb export drill --output /out/drill --format excellon --drill-origin absolute --excellon-units mm --excellon-zeros-format decimal --excellon-oval-format alternate --excellon-separate-th --generate-map --map-format gerberx2 --generate-report --report-path /out/drill/drill-report.rpt /project/XiaoZhi_RevA5_1_AMP3V3_JLX_OUT_plus5mm_PROPOSAL.kicad_pcb'
+          test "$(find "$OUT/gerbers" -maxdepth 1 -type f | wc -l)" -ge 9
+          test "$(find "$OUT/drill" -maxdepth 1 -type f | wc -l)" -ge 3
+          test -s "$OUT/drill/drill-report.rpt"
+
+      - name: Write manifest
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/kicad-project-validation"
+          mkdir -p "$OUT"
+          {
+            echo "KiCad version: 10.0.8"
+            echo "Workflow source commit: $GITHUB_SHA"
+            echo "Branch: $GITHUB_REF_NAME"
+            echo "Board: XiaoZhi_RevA5_1_AMP3V3_JLX_OUT_plus5mm_PROPOSAL.kicad_pcb"
+            echo "Zone fill: committed only if an automated comparison confirmed no non-fill PCB data changed."
+            echo "Review status: PREVIEW ONLY - NOT APPROVED FOR FABRICATION."
+            echo "Open release gates: physical module fit, power/current/thermal validation, native schematic/ERC, and final independent manufacturing review."
+          } > "$OUT/EXPORT_MANIFEST.txt"
+
+      - name: Upload project-local DRC, filled board and fabrication preview
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kicad-project-local-validation
+          path: |
+            ${{ runner.temp }}/kicad-project-validation/drc.rpt
+            ${{ runner.temp }}/kicad-project-validation/kicad-drc.log
+            ${{ runner.temp }}/kicad-project-validation/drc-exit-code.txt
+            ${{ runner.temp }}/kicad-project-validation/gerbers/
+            ${{ runner.temp }}/kicad-project-validation/drill/
+            ${{ runner.temp }}/kicad-project-validation/EXPORT_MANIFEST.txt
+            ${{ runner.temp }}/kicad-project-validation/source-before-fill.kicad_pcb
+            XiaoZhi_RevA_PCB_Stage7_4G_Enable_Prep/XiaoZhi_RevA5_1_AMP3V3_JLX_OUT_plus5mm_PROPOSAL.kicad_pcb
+          if-no-files-found: warn

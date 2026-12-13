@@ -1,0 +1,82 @@
+name: KiCad Gerber and Excellon Export
+
+on:
+  push:
+    branches:
+      - proposal/jlx-out-plus5mm
+    paths:
+      - "XiaoZhi_RevA_PCB_Stage7_4G_Enable_Prep/**"
+      - ".github/workflows/kicad-gerber-export.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "XiaoZhi_RevA_PCB_Stage7_4G_Enable_Prep/**"
+      - ".github/workflows/kicad-gerber-export.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  export-fabrication-preview:
+    name: Export Gerber and Excellon from temporary board copy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Prepare temporary KiCad project
+        shell: bash
+        run: |
+          set -euo pipefail
+          PROJECT_DIR="XiaoZhi_RevA_PCB_Stage7_4G_Enable_Prep"
+          WORK_DIR="$RUNNER_TEMP/kicad-fab-export"
+          mkdir -p "$WORK_DIR/gerbers" "$WORK_DIR/drill"
+          cp "$PROJECT_DIR/XiaoZhi_RevA5_1_AMP3V3_JLX_OUT_plus5mm_PROPOSAL.kicad_pcb" "$WORK_DIR/review.kicad_pcb"
+          cp "$PROJECT_DIR/XiaoZhi_RevA5_1_AMP3V3.kicad_pro" "$WORK_DIR/review.kicad_pro"
+          cp "$PROJECT_DIR/fp-lib-table" "$WORK_DIR/fp-lib-table"
+          cp -R "$PROJECT_DIR/XiaoZhi.pretty" "$WORK_DIR/XiaoZhi.pretty"
+          chmod -R a+rwX "$WORK_DIR"
+
+      - name: Verify KiCad version
+        run: docker run --rm kicad/kicad:10.0.8 kicad-cli version
+
+      - name: Export Gerber layers and refill zones on export copy
+        run: docker run --rm -v "$RUNNER_TEMP/kicad-fab-export:/work" -w /work kicad/kicad:10.0.8 kicad-cli pcb export gerbers --output /work/gerbers --layers F.Cu,B.Cu,F.Paste,B.Paste,F.SilkS,B.SilkS,F.Mask,B.Mask,Edge.Cuts --subtract-soldermask --check-zones /work/review.kicad_pcb
+
+      - name: Export Excellon drill files
+        run: docker run --rm -v "$RUNNER_TEMP/kicad-fab-export:/work" -w /work kicad/kicad:10.0.8 kicad-cli pcb export drill --output /work/drill --format excellon --drill-origin absolute --excellon-units mm --excellon-zeros-format decimal --excellon-oval-format alternate --excellon-separate-th --generate-map --map-format gerberx2 --generate-report --report-path /work/drill/drill-report.rpt /work/review.kicad_pcb
+
+      - name: Verify export files and write manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          WORK_DIR="$RUNNER_TEMP/kicad-fab-export"
+          GERBER_COUNT=$(find "$WORK_DIR/gerbers" -maxdepth 1 -type f | wc -l)
+          DRILL_COUNT=$(find "$WORK_DIR/drill" -maxdepth 1 -type f | wc -l)
+          test "$GERBER_COUNT" -ge 9
+          test "$DRILL_COUNT" -ge 3
+          test -s "$WORK_DIR/drill/drill-report.rpt"
+          {
+            echo "KiCad version: 10.0.8"
+            echo "Source commit: $GITHUB_SHA"
+            echo "Source board: XiaoZhi_RevA5_1_AMP3V3_JLX_OUT_plus5mm_PROPOSAL.kicad_pcb"
+            echo "Gerber files: $GERBER_COUNT"
+            echo "Drill outputs: $DRILL_COUNT"
+            echo "Zone refill: temporary export copy only; source board not modified."
+            echo "Status: PREVIEW ONLY - NOT APPROVED FOR FABRICATION."
+            echo "Open checks: mechanical fit, power/thermal validation and two local footprint-override DRC warnings."
+          } > "$WORK_DIR/EXPORT_MANIFEST.txt"
+          find "$WORK_DIR/gerbers" "$WORK_DIR/drill" -maxdepth 1 -type f -print | sort
+
+      - name: Upload Gerber and Excellon preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: kicad-gerber-excellon-preview
+          path: |
+            ${{ runner.temp }}/kicad-fab-export/gerbers/
+            ${{ runner.temp }}/kicad-fab-export/drill/
+            ${{ runner.temp }}/kicad-fab-export/EXPORT_MANIFEST.txt
+          if-no-files-found: error
