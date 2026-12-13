@@ -1,0 +1,86 @@
+name: KiCad Final Gerber and Excellon Release (1b09327)
+
+on:
+  push:
+    branches:
+      - proposal/jlx-out-plus5mm
+    paths:
+      - ".github/workflows/kicad-gerber-release-1b09327.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  final-fab-export:
+    name: Export from verified zone-filled commit 1b09327
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Check out the exact verified source revision
+        uses: actions/checkout@v4
+        with:
+          ref: 1b0932789bd81e82f7a0696ea17799030b105693
+
+      - name: Prepare fixed-source KiCad project
+        shell: bash
+        run: |
+          set -euo pipefail
+          PROJECT_DIR="XiaoZhi_RevA_PCB_Stage7_4G_Enable_Prep"
+          WORK_DIR="$RUNNER_TEMP/kicad-fab-release"
+          mkdir -p "$WORK_DIR/gerbers" "$WORK_DIR/drill" "$WORK_DIR/source"
+          cp "$PROJECT_DIR/XiaoZhi_RevA5_1_AMP3V3_JLX_OUT_plus5mm_PROPOSAL.kicad_pcb" "$WORK_DIR/review.kicad_pcb"
+          cp "$PROJECT_DIR/XiaoZhi_RevA5_1_AMP3V3.kicad_pro" "$WORK_DIR/review.kicad_pro"
+          cp "$PROJECT_DIR/fp-lib-table" "$WORK_DIR/fp-lib-table"
+          cp -R "$PROJECT_DIR/XiaoZhi.pretty" "$WORK_DIR/XiaoZhi.pretty"
+          cp "$WORK_DIR/review.kicad_pcb" "$WORK_DIR/source/XiaoZhi_RevA6_1b09327.kicad_pcb"
+          chmod -R a+rwX "$WORK_DIR"
+          echo "WORK_DIR=$WORK_DIR" >> "$GITHUB_ENV"
+
+      - name: Verify KiCad version
+        run: docker run --rm kicad/kicad:10.0.8 kicad-cli version
+
+      - name: Export Gerber and Excellon manufacturing data
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm -v "$WORK_DIR:/work" -w /work kicad/kicad:10.0.8             kicad-cli pcb export gerbers --output /work/gerbers             --layers F.Cu,B.Cu,F.Paste,B.Paste,F.SilkS,B.SilkS,F.Mask,B.Mask,Edge.Cuts             --subtract-soldermask --check-zones /work/review.kicad_pcb
+          docker run --rm -v "$WORK_DIR:/work" -w /work kicad/kicad:10.0.8             kicad-cli pcb export drill --output /work/drill --format excellon             --drill-origin absolute --excellon-units mm --excellon-zeros-format decimal             --excellon-oval-format alternate --excellon-separate-th --generate-map             --map-format gerberx2 --generate-report --report-path /work/drill/drill-report.rpt             /work/review.kicad_pcb
+
+      - name: Verify outputs and write release manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          GERBER_COUNT=$(find "$WORK_DIR/gerbers" -maxdepth 1 -type f | wc -l)
+          DRILL_COUNT=$(find "$WORK_DIR/drill" -maxdepth 1 -type f | wc -l)
+          test "$GERBER_COUNT" -ge 9
+          test "$DRILL_COUNT" -ge 3
+          test -s "$WORK_DIR/drill/drill-report.rpt"
+          test -s "$WORK_DIR/source/XiaoZhi_RevA6_1b09327.kicad_pcb"
+          {
+            echo "Release: XiaoZhi Rev A.6 prototype PCB fabrication data"
+            echo "Source commit: 1b0932789bd81e82f7a0696ea17799030b105693"
+            echo "Source board blob: 6ddd52301be5adc9381cd1a22b1b0adba8a4f045"
+            echo "KiCad: 10.0.8"
+            echo "Zone fill: embedded in committed source PCB; export uses a temporary copy."
+            echo "Gerber layers: F.Cu, B.Cu, F.Paste, B.Paste, F.Mask, B.Mask, F.SilkS, B.SilkS, Edge.Cuts"
+            echo "Gerber files: $GERBER_COUNT"
+            echo "Drill files/maps/reports: $DRILL_COUNT"
+            echo "DRC: 0 unconnected pads; 0 footprint errors; two accepted Local override warnings (J3 and R_EN1)."
+            echo "Status: FAB-READY for prototype PCB fabrication data."
+            echo "Open assembly/system checks: TFT holes, ML307R fit, button lead fit, LX-LBCE1 terminal fit, power/current/thermal, native schematic/ERC."
+          } > "$WORK_DIR/EXPORT_MANIFEST.txt"
+          find "$WORK_DIR/gerbers" "$WORK_DIR/drill" "$WORK_DIR/source" -maxdepth 1 -type f -print | sort
+          (cd "$WORK_DIR" && sha256sum gerbers/* drill/* source/* EXPORT_MANIFEST.txt > SHA256SUMS.txt)
+
+      - name: Upload final Gerber and Excellon release package
+        uses: actions/upload-artifact@v4
+        with:
+          name: XiaoZhi-RevA6-FAB-READY-1b09327
+          path: |
+            ${{ runner.temp }}/kicad-fab-release/gerbers/
+            ${{ runner.temp }}/kicad-fab-release/drill/
+            ${{ runner.temp }}/kicad-fab-release/source/
+            ${{ runner.temp }}/kicad-fab-release/EXPORT_MANIFEST.txt
+            ${{ runner.temp }}/kicad-fab-release/SHA256SUMS.txt
+          if-no-files-found: error

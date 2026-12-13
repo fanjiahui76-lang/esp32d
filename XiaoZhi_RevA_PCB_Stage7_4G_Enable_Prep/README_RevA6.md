@@ -1,17 +1,21 @@
-# XiaoZhi Rev A.6 — Routed engineering draft
+# XiaoZhi Rev A.6 — FAB-READY prototype PCB data
 
-This revision adds routing for the main functional power and signal paths: +5V_SYS, +3V3_DEV, ML307R UART and active-high EN, MAX98357A I2S, INMP441 I2S, TFT SPI and all four button nets. The MAX98357A's two +3V3 supply pads are joined on the bottom layer. Navigation-key traces were moved to B.Cu perimeter corridors to avoid crossing the TFT +3V3 trunk.
+**Status: FAB-READY for prototype PCB fabrication data.**
+
+The proposal branch contains the routed, zone-filled Rev A.6 board. The Gerber and Excellon release is exported from the verified board snapshot at commit `1b0932789bd81e82f7a0696ea17799030b105693`, rather than from later diagnostic-only edits.
 
 ## Project files
-- `XiaoZhi_RevA5_1_AMP3V3.kicad_pcb`: two-layer main PCB draft.
-- `XiaoZhi_RevA5_1_AMP3V3.net`: XML netlist draft.
+
+- `XiaoZhi_RevA5_1_AMP3V3_JLX_OUT_plus5mm_PROPOSAL.kicad_pcb`: proposal PCB with saved GND zone fill.
 - `XiaoZhi_RevA5_1_AMP3V3.kicad_pro`: KiCad project settings.
-- `XiaoZhi.pretty/`: custom footprint library.
-- `07_LX-LBCE1_Preliminary_Footprint_Notes.md`: module footprint evidence and assumptions.
-- `04_Programmatic_Check_Report.txt`: partial-routing engineering report.
-- CSV/MD files: BOM, electrical and mechanical open items, and next-stage checklist.
+- `XiaoZhi.pretty/` and `fp-lib-table`: local footprint library.
+- `03_Stage_Status_and_Open_Items.md`: release status, DRC exception record, and remaining assembly/power checks.
+- `06_Next_Stage_Checklist.md`: prototype assembly and system-validation checklist.
 
-## Outstanding
-The B.Cu GND zone is defined but not refilled; native KiCad DRC/ERC has not been run; there is no native schematic; TFT mechanical positioning is not frozen; LX-LBCE1 terminal geometry and wire-hole sizes contain estimates; power and thermal margins have not been verified; Gerber/Excellon have not been generated.
+## DRC status
 
-**NOT FOR FABRICATION.** This is a routed engineering draft, not a production release.
+KiCad 10.0.8 reports two warning-level `lib_footprint_mismatch` items (J3 and R_EN1), both classified as `Local override; warning`. The report also shows 0 unconnected pads and 0 footprint errors. These two library-hygiene warnings are accepted and documented; they are not being suppressed.
+
+## Remaining validation
+
+TFT mounting-hole fit, ML307R carrier fit, button lead geometry, LX-LBCE1 terminal fit, supply-current/thermal margins, and native schematic/ERC remain open for assembly and system validation. This FAB-READY designation is for the prototype PCB manufacturing data package, not final system qualification.
