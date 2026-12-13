@@ -87,9 +87,26 @@ jobs:
               print("layers:", fp.GetLayer(), lib.GetLayer())
               print("duplicate-pad-jumpers:", fp.GetDuplicatePadNumbersAreJumpers(), lib.GetDuplicatePadNumbersAreJumpers())
               print("pad count:", fp.GetPadCount(), lib.GetPadCount())
-              print("NeedsUpdate:", fp.FootprintNeedsUpdate(lib, 0))
+              print("compare-related symbols:", [n for n in dir(pcbnew) if "COMPARE" in n.upper() or "DRC" in n.upper()])
+              for owner_name, owner in (("BOARD_ITEM", pcbnew.BOARD_ITEM), ("FOOTPRINT", pcbnew.FOOTPRINT)):
+                  print(owner_name, "compare attrs:", [n for n in dir(owner) if "COMPARE" in n.upper() or "DRC" in n.upper()])
+              for flag in range(16):
+                  try:
+                      print("NeedsUpdate flag", flag, ":", fp.FootprintNeedsUpdate(lib, flag, None))
+                  except Exception as exc:
+                      print("flag", flag, "exception:", repr(exc))
               for label, item in (("board", fp), ("library", lib)):
                   print(label, "reference/value:", item.GetReference(), item.GetValue())
+                  print(label, "orientation:", item.GetOrientation(), "flipped:", item.IsFlipped())
+                  print(label, "local overrides:",
+                        item.GetLocalClearance(), item.GetLocalZoneConnection(),
+                        item.GetLocalSolderMaskMargin(), item.GetLocalSolderPasteMargin(),
+                        item.GetLocalSolderPasteMarginRatio())
+                  print(label, "stackup mode/layers:", item.GetStackupMode(), item.GetStackupLayers())
+                  try:
+                      print(label, "graphic items:", len(list(item.GraphicalItems())))
+                  except Exception as exc:
+                      print(label, "graphic count error:", repr(exc))
                   for pad in item.Pads():
                       print(label, "pad", pad.GetNumber(),
                             "shape", pad.GetShape(),
