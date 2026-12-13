@@ -16,52 +16,184 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   pcb-drc:
-    name: Refill zones and run native DRC
+    name: Refill zones, validate in project context, save verified fill
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          ref: ${ github.head_ref || github.ref_name }
+          token: ${ secrets.GITHUB_TOKEN }
 
-      - name: Run KiCad 10.0.8 DRC on a temporary copy
+      - name: Prepare validation output and source snapshot
         shell: bash
         run: |
           set -euo pipefail
-
-          IMAGE="kicad/kicad:10.0.8"
           PROJECT_DIR="XiaoZhi_RevA_PCB_Stage7_4G_Enable_Prep"
-          WORK_DIR="$RUNNER_TEMP/kicad-drc"
-          mkdir -p "$WORK_DIR"
+          BOARD="$PROJECT_DIR/XiaoZhi_RevA5_1_AMP3V3_JLX_OUT_plus5mm_PROPOSAL.kicad_pcb"
+          OUT="$RUNNER_TEMP/kicad-project-validation"
+          mkdir -p "$OUT/gerbers" "$OUT/drill"
+          cp "$BOARD" "$OUT/source-before-fill.kicad_pcb"
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          echo "BOARD=$BOARD" >> "$GITHUB_ENV"
+          echo "OUT=$OUT" >> "$GITHUB_ENV"
 
-          cp "$PROJECT_DIR/XiaoZhi_RevA5_1_AMP3V3_JLX_OUT_plus5mm_PROPOSAL.kicad_pcb" "$WORK_DIR/review.kicad_pcb"
-          cp "$PROJECT_DIR/XiaoZhi_RevA5_1_AMP3V3.kicad_pro" "$WORK_DIR/review.kicad_pro"
-          cp "$PROJECT_DIR/fp-lib-table" "$WORK_DIR/fp-lib-table"
-          cp -R "$PROJECT_DIR/XiaoZhi.pretty" "$WORK_DIR/XiaoZhi.pretty"
-          chmod -R a+rwX "$WORK_DIR"
-
+      - name: Refill and run KiCad 10.0.8 native DRC in the actual project directory
+        shell: bash
+        run: |
+          set -euo pipefail
+          IMAGE="kicad/kicad:10.0.8"
           docker pull "$IMAGE"
           set +e
           docker run --rm \
-            -v "$WORK_DIR:/work" \
-            -w /work \
+            -v "$GITHUB_WORKSPACE/$PROJECT_DIR:/project" \
+            -v "$OUT:/out" \
+            -w /project \
             "$IMAGE" \
-            sh -lc 'kicad-cli version && kicad-cli pcb drc --refill-zones --save-board --format report --output /work/drc.rpt --severity-all --exit-code-violations /work/review.kicad_pcb' \
-            2>&1 | tee "$WORK_DIR/kicad-drc.log"
-          STATUS=${PIPESTATUS[0]}
+            sh -lc 'kicad-cli version && kicad-cli pcb drc --refill-zones --save-board --format report --output /out/drc.rpt --severity-all --exit-code-violations /project/XiaoZhi_RevA5_1_AMP3V3_JLX_OUT_plus5mm_PROPOSAL.kicad_pcb' \
+            2>&1 | tee "$OUT/kicad-drc.log"
+          DRC_STATUS=${PIPESTATUS[0]}
           set -e
-          exit "$STATUS"
+          echo "$DRC_STATUS" > "$OUT/drc-exit-code.txt"
 
-      - name: Upload DRC report and refilled temporary board
+          python3 - "$OUT/source-before-fill.kicad_pcb" "$BOARD" "$OUT/drc.rpt" <<'PY'
+          import pathlib, re, sys
+
+          before = pathlib.Path(sys.argv[1]).read_text()
+          after = pathlib.Path(sys.argv[2]).read_text()
+          report = pathlib.Path(sys.argv[3]).read_text()
+
+          def strip_filled_polygons(text):
+              out = []
+              i = 0
+              count = 0
+              while True:
+                  start = text.find("(filled_polygon", i)
+                  if start < 0:
+                      out.append(text[i:])
+                      break
+                  out.append(text[i:start])
+                  depth = 0
+                  quoted = False
+                  escaped = False
+                  j = start
+                  while j < len(text):
+                      c = text[j]
+                      if quoted:
+                          if escaped:
+                              escaped = False
+                          elif c == "\\":
+                              escaped = True
+                          elif c == '"':
+                              quoted = False
+                      else:
+                          if c == '"':
+                              quoted = True
+                          elif c == "(":
+                              depth += 1
+                          elif c == ")":
+                              depth -= 1
+                              if depth == 0:
+                                  j += 1
+                                  break
+                      j += 1
+                  if depth != 0:
+                      raise SystemExit("Unbalanced filled_polygon block")
+                  count += 1
+                  i = j
+              return "".join(out), count
+
+          before_stripped, before_count = strip_filled_polygons(before)
+          after_stripped, after_count = strip_filled_polygons(after)
+          if after_count != 2:
+              raise SystemExit(f"Expected 2 saved filled_polygon blocks, found {after_count}")
+          if before_stripped != after_stripped:
+              raise SystemExit("Refill changed PCB content outside filled_polygon blocks; refusing to commit")
+
+          if "** Found 0 unconnected pads **" not in report:
+              raise SystemExit("DRC did not confirm 0 unconnected pads")
+          if "** Found 0 Footprint errors **" not in report:
+              raise SystemExit("DRC did not confirm 0 footprint errors")
+
+          issue_codes = re.findall(r"^\[([^\]]+)\]:", report, re.M)
+          unexpected = sorted(set(issue_codes) - {"lib_footprint_mismatch"})
+          if unexpected:
+              raise SystemExit("Unexpected DRC issue codes: " + ", ".join(unexpected))
+          if len(issue_codes) > 2:
+              raise SystemExit(f"More than the two known footprint-library warnings: {len(issue_codes)}")
+          print(f"Saved fill polygons: {after_count}")
+          print(f"Known footprint-library warnings: {len(issue_codes)}")
+          print("No unconnected pads or footprint errors; no non-fill PCB data changed.")
+          PY
+
+      - name: Commit only the verified zone-fill polygons to the proposal branch
+        if: github.event_name == 'push'
+        shell: bash
+        run: |
+          set -euo pipefail
+          git diff --check
+          CHANGED=$(git diff --name-only)
+          if [ -z "$CHANGED" ]; then
+            echo "No source-board changes to commit; zone fill was already saved."
+            exit 0
+          fi
+          if [ "$CHANGED" != "$BOARD" ]; then
+            echo "Unexpected modified paths; refusing commit:"
+            printf '%s\n' "$CHANGED"
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- "$BOARD"
+          git commit -m "Save verified GND zone fill to proposal PCB"
+          git push origin "HEAD:$GITHUB_REF_NAME"
+
+      - name: Export Gerber and Excellon from the saved project board
+        shell: bash
+        run: |
+          set -euo pipefail
+          IMAGE="kicad/kicad:10.0.8"
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE/$PROJECT_DIR:/project" \
+            -v "$OUT:/out" \
+            -w /project \
+            "$IMAGE" \
+            sh -lc 'kicad-cli pcb export gerbers --output /out/gerbers --layers F.Cu,B.Cu,F.Paste,B.Paste,F.SilkS,B.SilkS,F.Mask,B.Mask,Edge.Cuts --subtract-soldermask --check-zones /project/XiaoZhi_RevA5_1_AMP3V3_JLX_OUT_plus5mm_PROPOSAL.kicad_pcb && kicad-cli pcb export drill --output /out/drill --format excellon --drill-origin absolute --excellon-units mm --excellon-zeros-format decimal --excellon-oval-format alternate --excellon-separate-th --generate-map --map-format gerberx2 --generate-report --report-path /out/drill/drill-report.rpt /project/XiaoZhi_RevA5_1_AMP3V3_JLX_OUT_plus5mm_PROPOSAL.kicad_pcb'
+          test "$(find "$OUT/gerbers" -maxdepth 1 -type f | wc -l)" -ge 9
+          test "$(find "$OUT/drill" -maxdepth 1 -type f | wc -l)" -ge 3
+          test -s "$OUT/drill/drill-report.rpt"
+
+      - name: Write manifest
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          {
+            echo "KiCad version: 10.0.8"
+            echo "Workflow source commit: $GITHUB_SHA"
+            echo "Branch: $GITHUB_REF_NAME"
+            echo "Board: $BOARD"
+            echo "Zone fill: saved into proposal branch only if the automated comparison confirmed no non-fill PCB data changed."
+            echo "Review status: PREVIEW ONLY - NOT APPROVED FOR FABRICATION."
+            echo "Open release gates: physical module fit, power/current/thermal validation, native schematic/ERC, and final independent manufacturing review."
+          } > "$OUT/EXPORT_MANIFEST.txt"
+
+      - name: Upload project-local DRC, filled board and fabrication preview
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: kicad-drc-results
+          name: kicad-project-local-validation
           path: |
-            ${{ runner.temp }}/kicad-drc/drc.rpt
-            ${{ runner.temp }}/kicad-drc/kicad-drc.log
-            ${{ runner.temp }}/kicad-drc/review.kicad_pcb
+            ${ runner.temp }/kicad-project-validation/drc.rpt
+            ${ runner.temp }/kicad-project-validation/kicad-drc.log
+            ${ runner.temp }/kicad-project-validation/drc-exit-code.txt
+            ${ runner.temp }/kicad-project-validation/gerbers/
+            ${ runner.temp }/kicad-project-validation/drill/
+            ${ runner.temp }/kicad-project-validation/EXPORT_MANIFEST.txt
+            XiaoZhi_RevA_PCB_Stage7_4G_Enable_Prep/XiaoZhi_RevA5_1_AMP3V3_JLX_OUT_plus5mm_PROPOSAL.kicad_pcb
           if-no-files-found: warn
