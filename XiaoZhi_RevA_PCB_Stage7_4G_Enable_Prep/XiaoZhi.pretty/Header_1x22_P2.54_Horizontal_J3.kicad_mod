@@ -1,6 +1,4 @@
 (footprint "Header_1x22_P2.54_Horizontal_J3"
-  (version 20241229)
-  (generator "pcbnew")
   (layer "F.Cu")
   (descr "ESP32 DevKitC-1 J3 row; reversed pin-1 direction")
   (property "Reference" "J3"

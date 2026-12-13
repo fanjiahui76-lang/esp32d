@@ -220,17 +220,14 @@ jobs:
               raise SystemExit("DRC did not confirm 0 unconnected pads")
           if "** Found 0 Footprint errors **" not in report:
               raise SystemExit("DRC did not confirm 0 footprint errors")
-          if "** Found 2 DRC violations **" not in report:
-              raise SystemExit("DRC violation count differs from the two documented local-library warnings")
+          if "** Found 0 DRC violations **" not in report:
+              raise SystemExit("KiCad DRC did not report zero violations")
 
           issue_codes = re.findall(r"^\[([^\]]+)\]:", report, re.M)
-          warning_refs = re.findall(r"\): Footprint (\S+)$", report, re.M)
-          if sorted(issue_codes) != ["lib_footprint_mismatch", "lib_footprint_mismatch"]:
-              raise SystemExit("DRC contains issue types other than the two documented footprint warnings")
-          if sorted(warning_refs) != ["J3", "R_EN1"]:
-              raise SystemExit("DRC warnings are not exactly the documented J3 and R_EN1 local overrides")
-          if report.count("Local override; warning") != 2:
-              raise SystemExit("The two footprint findings are not both classified as local-override warnings")
+          if issue_codes:
+              raise SystemExit("KiCad DRC still reports violations: " + ", ".join(issue_codes))
+          if "lib_footprint_mismatch" in report:
+              raise SystemExit("Footprint-library mismatch warning remains")
 
           print(f"Saved filled polygons: {fill_count}")
           print(f"Tracks: {len(children(after, 'segment'))}; vias: {len(children(after, 'via'))}; footprints: {len(children(after, 'footprint'))}")
