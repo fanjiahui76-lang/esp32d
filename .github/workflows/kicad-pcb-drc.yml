@@ -26,9 +26,6 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-        with:
-          ref: ${ github.head_ref || github.ref_name }
-          token: ${ secrets.GITHUB_TOKEN }
 
       - name: Prepare validation output and source snapshot
         shell: bash
@@ -56,8 +53,9 @@ jobs:
             -w /project \
             "$IMAGE" \
             sh -lc 'kicad-cli version && kicad-cli pcb drc --refill-zones --save-board --format report --output /out/drc.rpt --severity-all --exit-code-violations /project/XiaoZhi_RevA5_1_AMP3V3_JLX_OUT_plus5mm_PROPOSAL.kicad_pcb' \
-            2>&1 | tee "$OUT/kicad-drc.log"
-          DRC_STATUS=${PIPESTATUS[0]}
+            > "$OUT/kicad-drc.log" 2>&1
+          DRC_STATUS=$?
+          cat "$OUT/kicad-drc.log"
           set -e
           echo "$DRC_STATUS" > "$OUT/drc-exit-code.txt"
 
@@ -108,7 +106,7 @@ jobs:
                   i = j
               return "".join(out), count
 
-          before_stripped, before_count = strip_filled_polygons(before)
+          before_stripped, _ = strip_filled_polygons(before)
           after_stripped, after_count = strip_filled_polygons(after)
           if after_count != 2:
               raise SystemExit(f"Expected 2 saved filled_polygon blocks, found {after_count}")
@@ -173,12 +171,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          OUT="$RUNNER_TEMP/kicad-project-validation"
+          mkdir -p "$OUT"
           {
             echo "KiCad version: 10.0.8"
             echo "Workflow source commit: $GITHUB_SHA"
             echo "Branch: $GITHUB_REF_NAME"
-            echo "Board: $BOARD"
-            echo "Zone fill: saved into proposal branch only if the automated comparison confirmed no non-fill PCB data changed."
+            echo "Board: XiaoZhi_RevA5_1_AMP3V3_JLX_OUT_plus5mm_PROPOSAL.kicad_pcb"
+            echo "Zone fill: committed only if an automated comparison confirmed no non-fill PCB data changed."
             echo "Review status: PREVIEW ONLY - NOT APPROVED FOR FABRICATION."
             echo "Open release gates: physical module fit, power/current/thermal validation, native schematic/ERC, and final independent manufacturing review."
           } > "$OUT/EXPORT_MANIFEST.txt"
@@ -189,11 +189,11 @@ jobs:
         with:
           name: kicad-project-local-validation
           path: |
-            ${ runner.temp }/kicad-project-validation/drc.rpt
-            ${ runner.temp }/kicad-project-validation/kicad-drc.log
-            ${ runner.temp }/kicad-project-validation/drc-exit-code.txt
-            ${ runner.temp }/kicad-project-validation/gerbers/
-            ${ runner.temp }/kicad-project-validation/drill/
-            ${ runner.temp }/kicad-project-validation/EXPORT_MANIFEST.txt
+            ${{ runner.temp }}/kicad-project-validation/drc.rpt
+            ${{ runner.temp }}/kicad-project-validation/kicad-drc.log
+            ${{ runner.temp }}/kicad-project-validation/drc-exit-code.txt
+            ${{ runner.temp }}/kicad-project-validation/gerbers/
+            ${{ runner.temp }}/kicad-project-validation/drill/
+            ${{ runner.temp }}/kicad-project-validation/EXPORT_MANIFEST.txt
             XiaoZhi_RevA_PCB_Stage7_4G_Enable_Prep/XiaoZhi_RevA5_1_AMP3V3_JLX_OUT_plus5mm_PROPOSAL.kicad_pcb
           if-no-files-found: warn
