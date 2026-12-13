@@ -256,7 +256,6 @@ jobs:
           print("All PCB geometry, footprint pads, net assignments and board objects are unchanged outside zone fill.")
           print("KiCad DRC: 0 unconnected pads, 0 footprint errors; only the two documented J3/R_EN1 library warnings remain.")
           PY
-          PY
 
       - name: Commit only the verified zone-fill polygons to the proposal branch
         if: github.event_name == 'push'
