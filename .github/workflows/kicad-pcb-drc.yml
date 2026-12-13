@@ -242,7 +242,7 @@ jobs:
               raise SystemExit("DRC violation count differs from the two documented local-library warnings")
 
           issue_codes = re.findall(r"^\[([^\]]+)\]:", report, re.M)
-          warning_refs = re.findall(r": Footprint (\S+)", report)
+          warning_refs = re.findall(r"\\): Footprint (\\S+)$", report, re.M)
           if sorted(issue_codes) != ["lib_footprint_mismatch", "lib_footprint_mismatch"]:
               raise SystemExit("DRC contains issue types other than the two documented footprint warnings")
           if sorted(warning_refs) != ["J3", "R_EN1"]:
