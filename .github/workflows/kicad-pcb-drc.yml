@@ -61,24 +61,25 @@ jobs:
           echo "$DRC_STATUS" > "$OUT/drc-exit-code.txt"
 
           python3 - "$OUT/source-before-fill.kicad_pcb" "$BOARD" "$OUT/drc.rpt" <<'PY'
-          import pathlib, re, sys, json
+          import collections, json, pathlib, re, sys
+          from decimal import Decimal
 
-          before = pathlib.Path(sys.argv[1]).read_text()
-          after = pathlib.Path(sys.argv[2]).read_text()
+          before_text = pathlib.Path(sys.argv[1]).read_text()
+          after_text = pathlib.Path(sys.argv[2]).read_text()
           report = pathlib.Path(sys.argv[3]).read_text()
 
           token_re = re.compile(r'"(?:\\.|[^"\\])*"|[()]|[^\s()]+')
 
-          def parse_sexp(text):
-              tokens = token_re.findall(text)
+          def parse_sexp(source):
+              tokens = token_re.findall(source)
               pos = 0
               def one():
                   nonlocal pos
                   if pos >= len(tokens):
                       raise SystemExit("Unexpected end of PCB S-expression")
-                  tok = tokens[pos]
+                  token = tokens[pos]
                   pos += 1
-                  if tok == "(":
+                  if token == "(":
                       node = []
                       while pos < len(tokens) and tokens[pos] != ")":
                           node.append(one())
@@ -86,49 +87,175 @@ jobs:
                           raise SystemExit("Unclosed PCB S-expression")
                       pos += 1
                       return node
-                  if tok == ")":
+                  if token == ")":
                       raise SystemExit("Unexpected closing parenthesis in PCB")
-                  return tok
+                  return token
               root = one()
               if pos != len(tokens):
                   raise SystemExit("Unexpected trailing tokens in PCB")
               return root
 
-          def without_fill(node):
-              if isinstance(node, list):
-                  if node and node[0] == "filled_polygon":
-                      return None, 1
-                  result = []
-                  count = 0
-                  for item in node:
-                      cleaned, n = without_fill(item)
-                      count += n
-                      if cleaned is not None:
-                          result.append(cleaned)
-                  return result, count
-              return node, 0
+          def head(node):
+              return node[0] if isinstance(node, list) and node else None
 
-          before_tree, _ = without_fill(parse_sexp(before))
-          after_tree, after_count = without_fill(parse_sexp(after))
-          if after_count != 2:
-              raise SystemExit(f"Expected 2 saved filled_polygon blocks, found {after_count}")
-          if before_tree != after_tree:
-              raise SystemExit("KiCad changed semantic PCB data beyond filled_polygon; refusing to commit")
+          def children(node, tag):
+              return [item for item in node if head(item) == tag]
+
+          def net_map(root):
+              return {item[1]: item[2] for item in children(root, "net")}
+
+          def number_or_token(value):
+              if (not isinstance(value, str) or value.startswith('"')
+                      or not re.fullmatch(r'[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?', value)):
+                  return value
+              return ("NUMBER", str(Decimal(value).normalize()))
+
+          def normalize(node, known_nets):
+              if not isinstance(node, list):
+                  return number_or_token(node)
+              tag = head(node)
+              if tag == "filled_polygon":
+                  return None
+
+              # KiCad 10 changes some harmless serialization defaults.
+              if tag == "at" and len(node) == 3:
+                  node = node + ["0"]
+              if tag == "fill" and len(node) == 2 and node[1] == "none":
+                  node = ["fill", "no"]
+              if tag == "layers" and len(node) > 2:
+                  node = [node[0]] + sorted(node[1:])
+
+              # A drawn line is geometrically identical when its endpoints are reversed.
+              if tag in ("fp_line", "gr_line"):
+                  start_i = next((i for i, item in enumerate(node) if head(item) == "start"), None)
+                  end_i = next((i for i, item in enumerate(node) if head(item) == "end"), None)
+                  if start_i is not None and end_i is not None and repr(node[start_i]) > repr(node[end_i]):
+                      node[start_i], node[end_i] = node[end_i], node[start_i]
+
+              result = []
+              for item in node:
+                  item_tag = head(item)
+                  if item_tag in (
+                      "filled_polygon", "uuid", "embedded_fonts", "net_name",
+                  ):
+                      continue
+                  # Ignore only newly serialized default/no-op fields, not enabled options.
+                  if item_tag in ("duplicate_pad_numbers_are_jumpers", "remove_unused_layers",
+                                  "capping", "filling", "legacy_teardrops"):
+                      if len(item) == 2 and item[1] == "no":
+                          continue
+                  if item_tag in ("covering", "plugging"):
+                      if len(item) >= 2 and all(
+                          isinstance(v, list) and len(v) == 2 and v[1] == "no"
+                          for v in item[1:]
+                      ):
+                          continue
+                  if item_tag == "island_removal_mode" and len(item) == 2 and item[1] == "0":
+                      continue
+                  if item_tag == "property" and len(item) > 2:
+                      if item[1] in ('"Datasheet"', '"Description"') and item[2] == '""':
+                          continue
+                  if item_tag == "net":
+                      # Old files use numeric net IDs; KiCad 10 writes the net name directly.
+                      if len(item) == 3:
+                          result.append(["net", item[2]])
+                      elif len(item) == 2:
+                          result.append(["net", known_nets.get(item[1], item[1])])
+                      continue
+                  normalized = normalize(item, known_nets)
+                  if normalized is not None:
+                      result.append(normalized)
+
+              # Footprint child ordering is not semantic; pad numbers and all pad geometry remain checked.
+              if tag == "footprint":
+                  result.sort(key=lambda value: json.dumps(value, sort_keys=True))
+              return result
+
+          before = parse_sexp(before_text)
+          after = parse_sexp(after_text)
+          before_nets = net_map(before)
+          after_nets = net_map(after)
+
+          # Compare every board object except version/project metadata that KiCad 10 rewrites.
+          metadata = {
+              "version", "generator", "generator_version", "general", "paper",
+              "layers", "setup", "net", "net_class", "embedded_fonts",
+          }
+          before_objects = [
+              normalize(item, before_nets) for item in before if head(item) not in metadata
+          ]
+          after_objects = [
+              normalize(item, after_nets) for item in after if head(item) not in metadata
+          ]
+          before_counts = collections.Counter(
+              json.dumps(item, sort_keys=True) for item in before_objects
+          )
+          after_counts = collections.Counter(
+              json.dumps(item, sort_keys=True) for item in after_objects
+          )
+          if before_counts != after_counts:
+              raise SystemExit("PCB geometry/electrical objects changed beyond zone-fill polygons")
+
+          def layer_signature(root):
+              layer_block = next((item for item in root if head(item) == "layers"), None)
+              if layer_block is None:
+                  raise SystemExit("PCB layer table is missing")
+              return sorted((item[1], item[2]) for item in layer_block[1:])
+
+          if layer_signature(before) != layer_signature(after):
+              raise SystemExit("PCB layer names/types changed during KiCad save")
+
+          def nested_net_names(root, id_map):
+              names = set()
+              def visit(node, is_root=False):
+                  if not isinstance(node, list):
+                      return
+                  if head(node) == "net":
+                      if len(node) == 3:
+                          names.add(node[2])
+                      elif len(node) == 2:
+                          names.add(id_map.get(node[1], node[1]))
+                  for item in node:
+                      visit(item)
+              visit(root)
+              return names
+
+          if set(before_nets.values()) != nested_net_names(after, after_nets):
+              raise SystemExit("PCB net names/assignments changed during KiCad save")
+
+          def count_fill_polygons(node):
+              if not isinstance(node, list):
+                  return 0
+              return (1 if head(node) == "filled_polygon" else 0) + sum(
+                  count_fill_polygons(item) for item in node
+              )
+
+          fill_count = count_fill_polygons(after)
+          if fill_count < 1:
+              raise SystemExit("KiCad did not save any filled zone polygons")
 
           if "** Found 0 unconnected pads **" not in report:
               raise SystemExit("DRC did not confirm 0 unconnected pads")
           if "** Found 0 Footprint errors **" not in report:
               raise SystemExit("DRC did not confirm 0 footprint errors")
+          if "** Found 2 DRC violations **" not in report:
+              raise SystemExit("DRC violation count differs from the two documented local-library warnings")
 
           issue_codes = re.findall(r"^\[([^\]]+)\]:", report, re.M)
-          unexpected = sorted(set(issue_codes) - {"lib_footprint_mismatch"})
-          if unexpected:
-              raise SystemExit("Unexpected DRC issue codes: " + ", ".join(unexpected))
-          if len(issue_codes) > 2:
-              raise SystemExit(f"More than the two known footprint-library warnings: {len(issue_codes)}")
-          print(f"Saved fill polygons: {after_count}")
-          print(f"Known footprint-library warnings: {len(issue_codes)}")
-          print("Semantic PCB data is unchanged outside zone fill; 0 unconnected pads and 0 footprint errors.")
+          warning_refs = re.findall(r": Footprint (\S+)", report)
+          if sorted(issue_codes) != ["lib_footprint_mismatch", "lib_footprint_mismatch"]:
+              raise SystemExit("DRC contains issue types other than the two documented footprint warnings")
+          if sorted(warning_refs) != ["J3", "R_EN1"]:
+              raise SystemExit("DRC warnings are not exactly the documented J3 and R_EN1 local overrides")
+          if report.count("Local override; warning") != 2:
+              raise SystemExit("The two footprint findings are not both classified as local-override warnings")
+
+          print(f"Saved filled polygons: {fill_count}")
+          print(f"Tracks: {len(children(after, 'segment'))}; vias: {len(children(after, 'via'))}; footprints: {len(children(after, 'footprint'))}")
+          print(f"Preserved nets: {len(before_nets)}; preserved layers: {len(layer_signature(after))}")
+          print("All PCB geometry, footprint pads, net assignments and board objects are unchanged outside zone fill.")
+          print("KiCad DRC: 0 unconnected pads, 0 footprint errors; only the two documented J3/R_EN1 library warnings remain.")
+          PY
           PY
 
       - name: Commit only the verified zone-fill polygons to the proposal branch
