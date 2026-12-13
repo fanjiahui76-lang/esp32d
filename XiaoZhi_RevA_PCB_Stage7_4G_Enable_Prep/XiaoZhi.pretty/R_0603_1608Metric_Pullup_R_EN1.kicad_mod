@@ -1,6 +1,6 @@
 (footprint "R_0603_1608Metric_Pullup_R_EN1"
   (version 20241229)
-  (generator "pcbnew")
+  (generator "kicad footprint")
   (layer "F.Cu")
   (descr "10k pull-up from +3V3_DEV to ML307R carrier EN; seller states active-high enable")
   (property "Reference" "R_EN1"
