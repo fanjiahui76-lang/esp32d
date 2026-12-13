@@ -90,6 +90,12 @@ jobs:
               print("compare-related symbols:", [n for n in dir(pcbnew) if "COMPARE" in n.upper() or "DRC" in n.upper()])
               for owner_name, owner in (("BOARD_ITEM", pcbnew.BOARD_ITEM), ("FOOTPRINT", pcbnew.FOOTPRINT)):
                   print(owner_name, "compare attrs:", [n for n in dir(owner) if "COMPARE" in n.upper() or "DRC" in n.upper()])
+              drc_flag = int(pcbnew.BOARD_ITEM.DRC)
+              print("KiCad DRC compare flag:", drc_flag)
+              print("NeedsUpdate DRC flag:", fp.FootprintNeedsUpdate(lib, drc_flag, None))
+              print("footprint-level fields:",
+                    "allow-bridged-mask", fp.AllowSolderMaskBridges(), lib.AllowSolderMaskBridges(),
+                    "net-tie-groups", fp.GetNetTiePadGroups(), lib.GetNetTiePadGroups())
               for flag in range(16):
                   try:
                       print("NeedsUpdate flag", flag, ":", fp.FootprintNeedsUpdate(lib, flag, None))
@@ -109,16 +115,35 @@ jobs:
                       print(label, "graphic count error:", repr(exc))
                   for pad in item.Pads():
                       print(label, "pad", pad.GetNumber(),
+                            "fp-pos", pad.GetFPRelativePosition(),
+                            "fp-angle-deg", pad.GetFPRelativeOrientation().AsDegrees(),
+                            "pad-to-die", pad.GetPadToDieLength(),
                             "shape", pad.GetShape(),
                             "attribute", pad.GetAttribute(),
+                            "property", pad.GetProperty(),
                             "size", pad.GetSize(),
+                            "drill-shape", pad.GetDrillShape(),
                             "drill", pad.GetDrillSize(),
                             "layer-set", pad.GetLayerSet().FmtHex(),
+                            "remove-unused", pad.GetRemoveUnconnected(),
+                            "keep-top-bottom", pad.GetKeepTopBottom(),
                             "local-clearance", pad.GetLocalClearance(),
                             "local-zone-connection", pad.GetLocalZoneConnection(),
                             "solder-mask-margin", pad.GetLocalSolderMaskMargin(),
                             "solder-paste-margin", pad.GetLocalSolderPasteMargin(),
-                            "solder-paste-ratio", pad.GetLocalSolderPasteMarginRatio())
+                            "solder-paste-ratio", pad.GetLocalSolderPasteMarginRatio(),
+                            "thermal-gap-override", pad.GetLocalThermalGapOverride(),
+                            "thermal-spoke-override", pad.GetLocalThermalSpokeWidthOverride(),
+                            "thermal-spoke-angle", pad.GetThermalSpokeAngle(),
+                            "zone-custom-shape-option", pad.GetCustomShapeInZoneOpt())
+                      try:
+                          layers = list(pad.Padstack().UniqueLayers())
+                      except Exception:
+                          layers = []
+                      for layer in layers:
+                          print(label, "pad", pad.GetNumber(), "layer", layer,
+                                "shape", pad.GetShape(layer), "size", pad.GetSize(layer),
+                                "delta", pad.GetDelta(layer), "offset", pad.GetOffset(layer))
           PY
 
           IMAGE="kicad/kicad:10.0.8"
