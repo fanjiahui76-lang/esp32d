@@ -84,6 +84,8 @@
 		)
 	)
 	(footprint "XiaoZhi:R_0603_1608Metric_Pullup_R_EN1"
+		(version 20241229)
+		(generator "pcbnew")
 		(layer "F.Cu")
 		(uuid "1e3c6050-827a-4937-8953-4bf346c0f711")
 		(at 26.8 11.5 90)
@@ -340,6 +342,8 @@
 		(embedded_fonts no)
 	)
 	(footprint "XiaoZhi:Header_1x22_P2.54_Horizontal_J3"
+		(version 20241229)
+		(generator "pcbnew")
 		(layer "F.Cu")
 		(uuid "3695a889-0681-4d21-b7e3-dc27e61e1e46")
 		(at 56.67 42.7 180)
