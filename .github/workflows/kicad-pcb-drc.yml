@@ -50,25 +50,30 @@ jobs:
           import traceback
 
           print("pcbnew module:", getattr(pcbnew, "__file__", "unknown"))
-          print("reporter classes:", [n for n in dir(pcbnew) if "REPORTER" in n.upper() or "ANNOTATION" in n.upper()])
-
-          board_path = "/project/XiaoZhi_RevA5_1_AMP3V3_JLX_OUT_plus5mm_PROPOSAL.kicad_pcb"
-          lib_dir = "/project/XiaoZhi.pretty"
-          board = pcbnew.LoadBoard(board_path)
+          print("API symbols:", [n for n in dir(pcbnew) if "FOOTPRINT" in n.upper() or "PCB_IO" in n.upper() or "FootprintLoad" in n])
+          print("PCB_IO_MGR methods:", [n for n in dir(pcbnew.PCB_IO_MGR) if not n.startswith("_")])
+          board = pcbnew.LoadBoard("/project/XiaoZhi_RevA5_1_AMP3V3_JLX_OUT_plus5mm_PROPOSAL.kicad_pcb")
           footprints = {str(fp.GetReference()): fp for fp in board.GetFootprints()}
-          plugin = pcbnew.PCB_IO_MGR.PluginFind(pcbnew.IO_MGR.KICAD_SEXPR)
+
+          if hasattr(pcbnew, "PCB_IO_KICAD_SEXPR"):
+              plugin = pcbnew.PCB_IO_KICAD_SEXPR()
+              loader = lambda directory, name: plugin.FootprintLoad(directory, name, False)
+          elif hasattr(pcbnew, "FootprintLoad"):
+              loader = pcbnew.FootprintLoad
+          else:
+              raise RuntimeError("No KiCad S-expression footprint loader is exposed")
 
           for ref, name in (
               ("J3", "Header_1x22_P2.54_Horizontal_J3"),
               ("R_EN1", "R_0603_1608Metric_Pullup_R_EN1"),
           ):
-              print("\n===", ref, name, "===")
+              print("\\n===", ref, name, "===")
               fp = footprints.get(ref)
               print("board footprint found:", fp is not None)
               if fp is None:
                   continue
               try:
-                  lib = plugin.FootprintLoad(lib_dir, name, False)
+                  lib = loader("/project/XiaoZhi.pretty", name)
               except Exception:
                   traceback.print_exc()
                   continue
@@ -82,39 +87,21 @@ jobs:
               print("layers:", fp.GetLayer(), lib.GetLayer())
               print("duplicate-pad-jumpers:", fp.GetDuplicatePadNumbersAreJumpers(), lib.GetDuplicatePadNumbersAreJumpers())
               print("pad count:", fp.GetPadCount(), lib.GetPadCount())
-              print("NeedsUpdate:", fp.FootprintNeedsUpdate(lib, 0, None))
-
-              reporter = None
-              for reporter_name in ("API_ANNOTATION_REPORTER", "WX_STRING_REPORTER", "STDOUT_REPORTER"):
-                  cls = getattr(pcbnew, reporter_name, None)
-                  if cls is None:
-                      continue
-                  try:
-                      reporter = cls()
-                      print("reporter selected:", reporter_name)
-                      break
-                  except Exception as exc:
-                      print("reporter ctor failed:", reporter_name, repr(exc))
-
-              if reporter is not None:
-                  try:
-                      print("NeedsUpdate+reporter:", fp.FootprintNeedsUpdate(lib, 0, reporter))
-                      if hasattr(reporter, "GetMessages"):
-                          print("Reporter messages:", reporter.GetMessages())
-                      elif hasattr(reporter, "HasMessage"):
-                          print("Reporter has messages:", reporter.HasMessage())
-                  except Exception:
-                      traceback.print_exc()
-
+              print("NeedsUpdate:", fp.FootprintNeedsUpdate(lib, 0))
               for label, item in (("board", fp), ("library", lib)):
                   print(label, "reference/value:", item.GetReference(), item.GetValue())
                   for pad in item.Pads():
                       print(label, "pad", pad.GetNumber(),
                             "shape", pad.GetShape(),
-                            "type", pad.GetAttribute(),
+                            "attribute", pad.GetAttribute(),
                             "size", pad.GetSize(),
                             "drill", pad.GetDrillSize(),
-                            "layers", pad.GetLayerSet().FmtHex())
+                            "layer-set", pad.GetLayerSet().FmtHex(),
+                            "local-clearance", pad.GetLocalClearance(),
+                            "local-zone-connection", pad.GetLocalZoneConnection(),
+                            "solder-mask-margin", pad.GetLocalSolderMaskMargin(),
+                            "solder-paste-margin", pad.GetLocalSolderPasteMargin(),
+                            "solder-paste-ratio", pad.GetLocalSolderPasteMarginRatio())
           PY
 
           IMAGE="kicad/kicad:10.0.8"
@@ -391,7 +378,6 @@ jobs:
             ${{ runner.temp }}/kicad-project-validation/gerbers/
             ${{ runner.temp }}/kicad-project-validation/drill/
             ${{ runner.temp }}/kicad-project-validation/EXPORT_MANIFEST.txt
-            ${{ runner.temp }}/kicad-project-validation/footprint-parity.txt
             ${{ runner.temp }}/kicad-project-validation/footprint-parity.txt
             ${{ runner.temp }}/kicad-project-validation/source-before-fill.kicad_pcb
             XiaoZhi_RevA_PCB_Stage7_4G_Enable_Prep/XiaoZhi_RevA5_1_AMP3V3_JLX_OUT_plus5mm_PROPOSAL.kicad_pcb
